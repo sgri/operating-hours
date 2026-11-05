@@ -64,8 +64,6 @@ describe('HolidayCalendar', () => {
     expect(calendar.getHoliday('2016-05-03')).toMatchObject({
       name: 'Великдень', isTransferred: true, originalDate: '2016-05-01',
     });
-    expect(calendar.getHoliday('2016-05-04')).toMatchObject({
-      name: 'День міжнародної солідарності трудящих', isTransferred: true, originalDate: '2016-05-01',
-    });
+    expect(calendar.getHoliday('2016-05-04')).toBeNull();
   });
 });

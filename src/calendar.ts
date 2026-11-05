@@ -26,9 +26,12 @@ export class HolidayCalendar {
       });
     }
 
+    const transferredDates = new Set<string>();
     for (const holiday of holidays) {
       const date = new Date(`${holiday.date}T00:00:00Z`);
       if (date.getUTCDay() !== 0 && date.getUTCDay() !== 6) continue;
+      if (transferredDates.has(holiday.date)) continue;
+      transferredDates.add(holiday.date);
 
       do {
         date.setUTCDate(date.getUTCDate() + 1);
