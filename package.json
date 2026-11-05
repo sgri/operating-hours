@@ -1,0 +1,31 @@
+{
+  "name": "operating-hours",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "clean": "rm -rf dist",
+    "compile": "tsc",
+    "test": "npm run compile && jest"
+  },
+  "jest": {
+    "roots": [
+      "<rootDir>/src"
+    ],
+    "transform": {}
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sgri/operating-hours.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/sgri/operating-hours/issues"
+  },
+  "homepage": "https://github.com/sgri/operating-hours#readme",
+  "devDependencies": {
+    "jest": "^30.5.2"
+  }
+}
