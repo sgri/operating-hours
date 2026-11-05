@@ -9,7 +9,10 @@
   },
   "jest": {
     "roots": [
-      "<rootDir>/src"
+      "<rootDir>/dist"
+    ],
+    "testMatch": [
+      "**/*.test.js"
     ],
     "transform": {}
   },
