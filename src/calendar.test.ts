@@ -1,11 +1,7 @@
-import { afterEach, describe, expect, jest, test } from '@jest/globals';
+import { describe, expect, test } from '@jest/globals';
 import { HolidayCalendar } from './calendar';
 
 describe('HolidayCalendar', () => {
-  afterEach(() => {
-    jest.dontMock('./ukraine-holidays-2014-2022.json');
-  });
-
   test('returns a listed weekday holiday', () => {
     const calendar = new HolidayCalendar();
 
@@ -60,20 +56,16 @@ describe('HolidayCalendar', () => {
   });
 
   test('transfers weekend holidays chronologically past occupied days', () => {
-    jest.doMock('./ukraine-holidays-2014-2022.json', () => [
-      { date: '2024-01-07', name: 'Sunday', nonWorking: true },
-      { date: '2024-01-08', name: 'Monday', nonWorking: true },
-      { date: '2024-01-06', name: 'Saturday', nonWorking: true },
-      { date: '2024-01-09', name: 'Working day', nonWorking: false },
-    ]);
     const calendar = new HolidayCalendar();
 
-    expect(calendar.getHoliday('2024-01-08')).toMatchObject({ name: 'Monday', isTransferred: false });
-    expect(calendar.getHoliday('2024-01-09')).toMatchObject({
-      name: 'Saturday', isTransferred: true, originalDate: '2024-01-06',
+    expect(calendar.getHoliday('2016-05-02')).toMatchObject({
+      name: 'День міжнародної солідарності трудящих', isTransferred: false,
     });
-    expect(calendar.getHoliday('2024-01-10')).toMatchObject({
-      name: 'Sunday', isTransferred: true, originalDate: '2024-01-07',
+    expect(calendar.getHoliday('2016-05-03')).toMatchObject({
+      name: 'Великдень', isTransferred: true, originalDate: '2016-05-01',
+    });
+    expect(calendar.getHoliday('2016-05-04')).toMatchObject({
+      name: 'День міжнародної солідарності трудящих', isTransferred: true, originalDate: '2016-05-01',
     });
   });
 });
