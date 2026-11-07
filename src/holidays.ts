@@ -44,7 +44,7 @@ export class Holidays {
     }
   }
 
-  /** Looks up a UTC calendar date; weekends without a listed holiday return null. */
+  /** Looks up a date; without a listed holiday return null. */
   getHoliday(date: PlainDate | string): HolidayInfo | null {
     const key : string = date instanceof PlainDate ? date.toString() : date;
     const holiday = this.holidays.get(key);
