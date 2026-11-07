@@ -1,9 +1,9 @@
 import {Temporal} from "@js-temporal/polyfill";
-import {HolidayInfo, WorkingDayStrategy} from './calendar-models';
+import {HolidayInfo, WorkingDayStrategy} from './models';
 import records = require('./ukraine-holidays-2014-2022.json');
 import PlainDate = Temporal.PlainDate;
 
-export { MonthOfOperation, HolidayInfo, WorkingDayStrategy } from './calendar-models';
+export { MonthOfOperation, HolidayInfo, WorkingDayStrategy } from './models';
 
 export class Holidays {
   private readonly holidays: Map<string, HolidayInfo> = new Map();

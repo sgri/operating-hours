@@ -1,6 +1,6 @@
 import { describe, expect, test } from '@jest/globals';
 import { Temporal } from '@js-temporal/polyfill';
-import {PreWarWorkingDayStrategy, WorkingDayStrategy} from './calendar-models';
+import {PreWarWorkingDayStrategy, WorkingDayStrategy} from './models';
 
 describe('PreWarWorkingDayStrategy', () => {
   const strategy: WorkingDayStrategy = new PreWarWorkingDayStrategy();

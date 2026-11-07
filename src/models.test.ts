@@ -1,6 +1,6 @@
 import { describe, expect, test } from '@jest/globals';
 import { Temporal } from '@js-temporal/polyfill';
-import { HolidayInfo, MonthOfOperation, WorkingDayStrategy } from './calendar-models';
+import { HolidayInfo, MonthOfOperation, WorkingDayStrategy } from './models';
 
 describe('MonthOfOperation model', () => {
   test('preserves the supplied dates and accepts an empty month', () => {
