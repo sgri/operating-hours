@@ -1,10 +1,10 @@
 import { describe, expect, test } from '@jest/globals';
 import { Temporal } from '@js-temporal/polyfill';
-import { HolidayCalendar } from './calendar';
+import { Holidays } from './holidays';
 
 describe('HolidayCalendar', () => {
   test('returns a listed weekday holiday', () => {
-    const calendar = new HolidayCalendar();
+    const calendar = new Holidays();
 
     expect(calendar.getHoliday('2014-01-01')).toEqual({
       date: Temporal.PlainDate.from('2014-01-01'),
@@ -18,7 +18,7 @@ describe('HolidayCalendar', () => {
   });
 
   test('keeps weekend holidays and adds a transferred weekday', () => {
-    const calendar = new HolidayCalendar();
+    const calendar = new Holidays();
 
     expect(calendar.getHoliday('2014-03-08')).toMatchObject({
       isTransferred: false,
@@ -39,7 +39,7 @@ describe('HolidayCalendar', () => {
   });
 
   test('returns null for ordinary dates, unlisted weekends and working holidays', () => {
-    const calendar = new HolidayCalendar();
+    const calendar = new Holidays();
 
     expect(calendar.getHoliday('2014-01-02')).toBeNull();
     expect(calendar.getHoliday('2014-01-04')).toBeNull();
@@ -48,7 +48,7 @@ describe('HolidayCalendar', () => {
   });
 
   test('returns a copy so callers cannot change stored holidays', () => {
-    const calendar = new HolidayCalendar();
+    const calendar = new Holidays();
     const holiday = calendar.getHoliday('2014-01-01');
 
     expect(holiday).not.toBeNull();
@@ -57,7 +57,7 @@ describe('HolidayCalendar', () => {
   });
 
   test('transfers weekend holidays chronologically past occupied days', () => {
-    const calendar = new HolidayCalendar();
+    const calendar = new Holidays();
 
     expect(calendar.getHoliday('2016-05-02')).toMatchObject({
       name: 'День міжнародної солідарності трудящих', isTransferred: false,

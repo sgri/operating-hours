@@ -1,4 +1,5 @@
-import { Temporal } from "@js-temporal/polyfill";
+import {Temporal} from "@js-temporal/polyfill";
+import {Holidays} from "./holidays";
 import PlainDate = Temporal.PlainDate;
 
 export class MonthOfOperation {
@@ -37,4 +38,16 @@ export interface HolidayInfo extends HolidayRecord {
 
 export interface WorkingDayStrategy {
   isWorkingDay(date: PlainDate): boolean;
+}
+
+export class PreWarWorkingDayStrategy implements WorkingDayStrategy {
+  constructor(private readonly calendar: Holidays = new Holidays()) {
+  }
+
+  isWorkingDay(date: PlainDate): boolean {
+    if (PlainDate.compare(date, '2024-02-24') >= 0) {
+      throw new RangeError('Date must be before 2024-02-24');
+    }
+    return date.dayOfWeek !== 6 && date.dayOfWeek !== 7 && this.calendar.getHoliday(date) === null;
+  }
 }
