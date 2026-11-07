@@ -1,5 +1,5 @@
 import {Temporal} from "@js-temporal/polyfill";
-import {HolidayInfo, WorkingDayStrategy} from './models';
+import {HolidayInfo} from './models';
 import records = require('./ukraine-holidays-2014-2022.json');
 import PlainDate = Temporal.PlainDate;
 
@@ -24,20 +24,19 @@ export class Holidays {
 
     const transferredDates = new Set<string>();
     for (const holiday of holidays) {
-      const date = new Date(`${holiday.date}T00:00:00Z`);
-      if (date.getUTCDay() !== 0 && date.getUTCDay() !== 6) continue;
+      let date = PlainDate.from(holiday.date);
+      if (date.dayOfWeek < 6) continue;
       if (transferredDates.has(holiday.date)) continue;
       transferredDates.add(holiday.date);
 
       do {
-        date.setUTCDate(date.getUTCDate() + 1);
-      } while (date.getUTCDay() === 0 || date.getUTCDay() === 6 ||
-        this.holidays.has(date.toISOString().slice(0, 10)));
+        date = date.add({ days: 1 });
+      } while (date.dayOfWeek >= 6 || this.holidays.has(date.toString()));
 
-      const transferredDate = date.toISOString().slice(0, 10);
+      const transferredDate = date.toString();
       this.holidays.set(transferredDate, {
         ...holiday,
-        date: PlainDate.from(transferredDate),
+        date,
         isTransferred: true,
         originalDate: PlainDate.from(holiday.date),
       });

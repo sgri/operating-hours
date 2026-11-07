@@ -1,6 +1,6 @@
 import { describe, expect, test } from '@jest/globals';
 import { Temporal } from '@js-temporal/polyfill';
-import { HolidayInfo, MonthOfOperation, PreWarWorkingDayStrategy, WarWorkingDayStrategy, WorkingDayStrategy } from './models';
+import { HolidayInfo, PreWarWorkingDayStrategy, WarWorkingDayStrategy, WorkingDayStrategy } from './models';
 
 
 
