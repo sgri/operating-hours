@@ -1,4 +1,6 @@
+import { Temporal } from "@js-temporal/polyfill";
 import records = require('./ukraine-holidays-2014-2022.json');
+import PlainDate = Temporal.PlainDate;
 
 interface HolidayRecord {
   date: string;
@@ -49,8 +51,8 @@ export class HolidayCalendar {
   }
 
   /** Looks up a UTC calendar date; weekends without a listed holiday return null. */
-  getHoliday(date: Date | string): HolidayInfo | null {
-    const key = typeof date === 'string' ? date : date.toISOString().slice(0, 10);
+  getHoliday(date: PlainDate | string): HolidayInfo | null {
+    const key : string = date instanceof PlainDate ? date.toString() : date;
     const holiday = this.holidays.get(key);
     return holiday ? { ...holiday } : null;
   }

@@ -30,13 +30,6 @@ describe('HolidayCalendar', () => {
     });
   });
 
-  test('uses the UTC date of Date inputs', () => {
-    const calendar = new HolidayCalendar();
-
-    expect(calendar.getHoliday(new Date('2013-12-31T23:30:00-02:00')))
-      .toEqual(calendar.getHoliday('2014-01-01'));
-  });
-
   test('returns null for ordinary dates, unlisted weekends and working holidays', () => {
     const calendar = new HolidayCalendar();
 

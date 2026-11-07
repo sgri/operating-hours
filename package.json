@@ -30,5 +30,8 @@
   "homepage": "https://github.com/sgri/operating-hours#readme",
   "devDependencies": {
     "jest": "^30.5.2"
+  },
+  "dependencies": {
+    "@js-temporal/polyfill": "^0.5.1"
   }
 }
