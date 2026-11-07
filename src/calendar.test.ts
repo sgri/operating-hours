@@ -1,5 +1,47 @@
 import { describe, expect, test } from '@jest/globals';
-import { HolidayCalendar } from './calendar';
+import { Temporal } from '@js-temporal/polyfill';
+import { HolidayCalendar, MonthOfOperation } from './calendar';
+
+describe('MonthOfOperation', () => {
+  test('stores days in the specified month without sharing the input array', () => {
+    const days = [Temporal.PlainDate.from('2024-02-29')];
+    const operation = new MonthOfOperation(2024, 2, days);
+    days.push(Temporal.PlainDate.from('2024-02-01'));
+
+    expect(operation.year).toBe(2024);
+    expect(operation.month).toBe(2);
+    expect(operation.days).toHaveLength(1);
+    expect(Object.isFrozen(operation)).toBe(true);
+    expect(Object.isFrozen(operation.days)).toBe(true);
+  });
+
+  test('rejects invalid month numbers', () => {
+    for (const month of [0, 13, 1.5, NaN, Infinity]) {
+      expect(() => new MonthOfOperation(2024, month, [])).toThrow(RangeError);
+    }
+    expect(new MonthOfOperation(2024, 1, []).month).toBe(1);
+    expect(new MonthOfOperation(2024, 12, []).month).toBe(12);
+  });
+
+  test('rejects invalid years', () => {
+    for (const year of [1.5, NaN, Infinity]) {
+      expect(() => new MonthOfOperation(year, 2, [])).toThrow(RangeError);
+    }
+  });
+
+  test('rejects days outside the specified month', () => {
+    expect(() => new MonthOfOperation(2024, 2, [
+      Temporal.PlainDate.from('2024-02-29'),
+      Temporal.PlainDate.from('2024-03-01'),
+    ])).toThrow(RangeError);
+  });
+
+  test('rejects days in the same month of another year', () => {
+    expect(() => new MonthOfOperation(2024, 2, [
+      Temporal.PlainDate.from('2023-02-01'),
+    ])).toThrow(RangeError);
+  });
+});
 
 describe('HolidayCalendar', () => {
   test('returns a listed weekday holiday', () => {
