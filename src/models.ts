@@ -51,3 +51,12 @@ export class PreWarWorkingDayStrategy implements WorkingDayStrategy {
     return date.dayOfWeek !== 6 && date.dayOfWeek !== 7 && this.calendar.getHoliday(date) === null;
   }
 }
+
+export class WarWorkingDayStrategy implements WorkingDayStrategy {
+  isWorkingDay(date: PlainDate): boolean {
+    if (PlainDate.compare(date, '2022-02-24') < 0) {
+      throw new RangeError('Date must be on or after 2022-02-24');
+    }
+    return date.dayOfWeek !== 7;
+  }
+}
