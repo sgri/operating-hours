@@ -1,8 +1,12 @@
 import { describe, expect, test } from '@jest/globals';
 import { Temporal } from '@js-temporal/polyfill';
 import { HolidayCalendar, MonthOfOperation } from './calendar';
+import { MonthOfOperation as CalendarModelMonthOfOperation } from './calendar-models';
 
 describe('MonthOfOperation', () => {
+  test('is exported from the calendar models module', () => {
+    expect(CalendarModelMonthOfOperation).toBe(MonthOfOperation);
+  });
   test('stores days in the specified month without sharing the input array', () => {
     const days = [Temporal.PlainDate.from('2024-02-29')];
     const operation = new MonthOfOperation(2024, 2, days);
