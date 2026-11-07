@@ -1,6 +1,6 @@
 import { Temporal } from "@js-temporal/polyfill";
 import records = require('./ukraine-holidays-2014-2022.json');
-import { HolidayInfo } from './calendar-models';
+import { HolidayInfo, WorkingDayStrategy } from './calendar-models';
 import PlainDate = Temporal.PlainDate;
 
 export { MonthOfOperation, HolidayInfo, WorkingDayStrategy } from './calendar-models';
@@ -49,5 +49,16 @@ export class HolidayCalendar {
     const key : string = date instanceof PlainDate ? date.toString() : date;
     const holiday = this.holidays.get(key);
     return holiday ? { ...holiday } : null;
+  }
+}
+
+export class PreWarWorkingDayStrategy implements WorkingDayStrategy {
+  constructor(private readonly calendar: HolidayCalendar = new HolidayCalendar()) {}
+
+  isWorkingDay(date: PlainDate): boolean {
+    if (PlainDate.compare(date, '2024-02-24') >= 0) {
+      throw new RangeError('Date must be before 2024-02-24');
+    }
+    return date.dayOfWeek !== 6 && date.dayOfWeek !== 7 && this.calendar.getHoliday(date) === null;
   }
 }
