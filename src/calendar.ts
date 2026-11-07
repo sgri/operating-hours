@@ -26,14 +26,14 @@ export class MonthOfOperation {
 }
 
 interface HolidayRecord {
-  date: string;
+  date: PlainDate;
   name: string;
   nonWorking: boolean;
 }
 
 export interface HolidayInfo extends HolidayRecord {
   isTransferred: boolean;
-  originalDate: string;
+  originalDate: PlainDate;
 }
 
 export class HolidayCalendar {
@@ -44,10 +44,12 @@ export class HolidayCalendar {
       .sort((a, b) => a.date.localeCompare(b.date));
 
     for (const holiday of holidays) {
+      const date = PlainDate.from(holiday.date);
       this.holidays.set(holiday.date, {
         ...holiday,
+        date,
         isTransferred: false,
-        originalDate: holiday.date,
+        originalDate: date,
       });
     }
 
@@ -66,9 +68,9 @@ export class HolidayCalendar {
       const transferredDate = date.toISOString().slice(0, 10);
       this.holidays.set(transferredDate, {
         ...holiday,
-        date: transferredDate,
+        date: PlainDate.from(transferredDate),
         isTransferred: true,
-        originalDate: holiday.date,
+        originalDate: PlainDate.from(holiday.date),
       });
     }
   }
