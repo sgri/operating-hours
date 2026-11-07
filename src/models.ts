@@ -7,6 +7,27 @@ export class MonthOfOperation {
   readonly month: number;
   readonly days: readonly PlainDate[];
 
+  static calculate(commissioningDate: PlainDate, today: PlainDate): MonthOfOperation[] {
+    const months: MonthOfOperation[] = [];
+    const preWar = new PreWarWorkingDayStrategy();
+    const war = new WarWorkingDayStrategy();
+    const cutoff = PlainDate.from('2022-02-24');
+
+    for (let month = commissioningDate.with({day: 1});
+         PlainDate.compare(month.add({months: 1}).subtract({days: 1}), today) <= 0;
+         month = month.add({months: 1})) {
+      const days: PlainDate[] = [];
+      const end = month.add({months: 1});
+      for (let day = month; PlainDate.compare(day, end) < 0; day = day.add({days: 1})) {
+        if (PlainDate.compare(day, commissioningDate) <= 0) continue;
+        const strategy = PlainDate.compare(day, cutoff) < 0 ? preWar : war;
+        if (strategy.isWorkingDay(day)) days.push(day);
+      }
+      months.push(new MonthOfOperation(month.year, month.month, days));
+    }
+    return months;
+  }
+
   constructor(year: number, month: number, days: readonly PlainDate[]) {
     if (!Number.isInteger(year)) {
       throw new RangeError('Year must be an integer');
