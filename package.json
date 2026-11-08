@@ -5,7 +5,8 @@
   "scripts": {
     "clean": "rm -rf dist",
     "compile": "tsc",
-    "test": "npm run compile && jest"
+    "test": "npm run compile && jest",
+    "bundle": "esbuild src/index.ts --bundle --platform=browser --format=iife --global-name=OperatingHours --target=es2020 --outfile=dist/all.js --minify=false"
   },
   "jest": {
     "roots": [
@@ -29,6 +30,7 @@
   },
   "homepage": "https://github.com/sgri/operating-hours#readme",
   "devDependencies": {
+    "esbuild": "^0.28.2",
     "jest": "^30.5.2"
   },
   "dependencies": {
