@@ -11,15 +11,10 @@ export class Holidays {
   constructor() {
     const holidays = records.filter(record => record.nonWorking)
       .sort((a, b) => a.date.localeCompare(b.date));
+    const holidayRecords = new Map<string, typeof records[number]>();
 
     for (const holiday of holidays) {
-      const date = PlainDate.from(holiday.date);
-      this.holidays.set(holiday.date, {
-        ...holiday,
-        date,
-        isTransferred: false,
-        originalDate: date,
-      });
+      holidayRecords.set(holiday.date, holiday);
     }
 
     const transferredDates = new Set<string>();
@@ -31,13 +26,16 @@ export class Holidays {
 
       do {
         date = date.add({ days: 1 });
-      } while (date.dayOfWeek >= 6 || this.holidays.has(date.toString()));
+      } while (date.dayOfWeek >= 6 || holidayRecords.has(date.toString()));
 
-      const transferredDate = date.toString();
-      this.holidays.set(transferredDate, {
+      holidayRecords.set(date.toString(), holiday);
+    }
+
+    for (const [date, holiday] of holidayRecords) {
+      this.holidays.set(date, {
         ...holiday,
-        date,
-        isTransferred: true,
+        date: PlainDate.from(date),
+        isTransferred: date !== holiday.date,
         originalDate: PlainDate.from(holiday.date),
       });
     }
