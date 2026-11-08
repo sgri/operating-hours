@@ -18,6 +18,7 @@ export function App() {
   const [commissioningDate, setCommissioningDate] = useState('');
   const [today, setToday] = useState(localToday);
   const [years, setYears] = useState<YearOfOperation[]>([]);
+  const [calculationDate, setCalculationDate] = useState<Temporal.PlainDate | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -42,6 +43,7 @@ export function App() {
         }
         // Required entry point: use the existing YearOfOperation.calculate().
         setYears(YearOfOperation.calculate(commissioning, endDate));
+        setCalculationDate(endDate);
       } catch (cause) {
         setError(cause instanceof Error ? cause.message : 'Помилка розрахунку.');
       } finally {
@@ -72,12 +74,12 @@ export function App() {
       </form>
 
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
-      {years.map(year => {
+      {calculationDate && years.map(year => {
         const months = new Map<number, MonthOfOperation>(year.months.map(month => [month.month, month]));
         return (
-          <YearTable key={year.year} model={year}>
+          <YearTable key={year.year} model={year} today={calculationDate}>
             {Array.from({ length: 12 }, (_, index) =>
-              <MonthRow key={index + 1} monthNumber={index + 1} model={months.get(index + 1)} />
+              <MonthRow key={index + 1} monthNumber={index + 1} model={months.get(index + 1)} today={calculationDate} />
             )}
           </YearTable>
         );

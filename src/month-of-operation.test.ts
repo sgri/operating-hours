@@ -6,6 +6,15 @@ const dayInfo = (date: string): DayInfo =>
     new DayInfo(Temporal.PlainDate.from(date), null, false, false);
 
 describe('MonthOfOperation model', () => {
+    test.each([
+        ['2024-02-01', false],
+        ['2024-02-29', false],
+        ['2024-03-01', true],
+        ['2023-12-31', false],
+        ['2025-01-01', true],
+    ])('checks whether February 2024 has completed on %s', (today, completed) => {
+        expect(new MonthOfOperation(2024, 2, []).completed(Temporal.PlainDate.from(today))).toBe(completed);
+    });
     test.each([2023, 2024])('matches calendar month lengths in %s', year => {
         const months = MonthOfOperation.calculate(
             Temporal.PlainDate.from({year, month: 1, day: 15}),

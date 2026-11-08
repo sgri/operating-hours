@@ -91,6 +91,10 @@ export class MonthOfOperation {
         return Object.freeze(Object.assign(Object.create(Object.getPrototypeOf(this)), this, {totalSinceCommissioning}));
     }
 
+    completed(today: PlainDate): boolean {
+        return PlainDate.compare(PlainDate.from({year: this.year, month: this.month, day: 1}), today.with({day: 1})) < 0;
+    }
+
     get workingDays(): number {
         return this.days.filter(day => day.isWorkingDay()).length;
     }
