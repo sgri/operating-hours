@@ -5,6 +5,10 @@ body { background: #f7f8fa; }
 .operation-table td:nth-child(2) { width: 20%; }
 .operation-table td:nth-child(3) { width: 36%; }
 .operation-table td:nth-child(4) { width: 21%; }
+.month-calendar summary { cursor: pointer; color: #0d6efd; text-decoration: underline; list-style: none; }
+.month-calendar summary::-webkit-details-marker { display: none; }
+.month-calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: .15rem; min-width: 14rem; margin-top: .5rem; }
+.month-calendar-working { background: #cff4fc; color: #055160; border-radius: .2rem; }
 .is-loading, .is-loading * { cursor: wait !important; }
 @media print {
   body { background: white; }

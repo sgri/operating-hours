@@ -13,6 +13,26 @@ describe('operation table', () => {
     expect(renderToStaticMarkup(<MonthRow monthNumber={1} model={new MonthOfOperation(2024, 1, [])} today={date('2024-03-01')} />)).toContain('—');
   });
 
+  test('renders a calendar highlighting working days for a completed month', () => {
+    const month = MonthOfOperation.calculate(date('2022-01-10'), date('2022-02-01'))[0];
+    const html = renderToStaticMarkup(<MonthRow monthNumber={1} model={month} today={date('2022-02-01')} />);
+
+    expect(html).toContain('<details class="month-calendar">');
+    expect(html).toContain('Календар: Січень 2022');
+    expect(html).toContain('<span aria-label="2022-01-07 неробочий день"');
+    expect(html).toContain('<span aria-label="2022-01-10 неробочий день"');
+    expect(html).toContain('<span aria-label="2022-01-16 неробочий день"');
+    expect(html).toContain('class="month-calendar-working" aria-label="2022-01-11 робочий день"');
+    expect(html).toContain('class="month-calendar-working" aria-label="2022-01-31 робочий день"');
+    expect((html.match(/aria-hidden="true"/g) || [])).toHaveLength(5);
+  });
+
+  test('does not render a calendar for an incomplete month', () => {
+    const month = new MonthOfOperation(2024, 2, []);
+    const html = renderToStaticMarkup(<MonthRow monthNumber={2} model={month} today={date('2024-02-29')} />);
+    expect(html).not.toContain('<details');
+  });
+
   test.each([
     ['2024-12-30', false],
     ['2024-12-31', false],

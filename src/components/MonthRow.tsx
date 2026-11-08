@@ -19,7 +19,27 @@ export function MonthRow({ monthNumber, model, today }: MonthRowProps) {
   return (
     <tr>
       <th scope="row" className="fw-normal">{MONTH_NAMES[monthNumber - 1]}</th>
-      <td className="text-center">{completed ? (hours === 0 ? '—' : hours) : null}</td>
+      <td className="text-center">
+        {completed && model ? (
+          <details className="month-calendar">
+            <summary aria-label={`Календар: ${MONTH_NAMES[monthNumber - 1]} ${model.year}, годин: ${hours}`}>
+              {hours === 0 ? '—' : hours}
+            </summary>
+            <div className="month-calendar-grid" aria-label={`${MONTH_NAMES[monthNumber - 1]} ${model.year}`}>
+              {['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'].map(day => <strong key={day}>{day}</strong>)}
+              {Array.from({ length: (model.days[0]?.date.with({ day: 1 }).dayOfWeek ?? 1) - 1 }, (_, index) =>
+                <span key={`empty-${index}`} aria-hidden="true" />
+              )}
+              {model.days.map(day => (
+                <span key={day.date.toString()} className={day.isWorkingDay() ? 'month-calendar-working' : undefined}
+                      aria-label={`${day.date.toString()} ${day.isWorkingDay() ? 'робочий день' : 'неробочий день'}`}>
+                  {day.date.day}
+                </span>
+              ))}
+            </div>
+          </details>
+        ) : null}
+      </td>
       <td className="text-center">
         {completed ? (hours === 0 ? '—' : model!.totalSinceCommissioning) : null}
       </td>
