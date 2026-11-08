@@ -6,7 +6,7 @@
     "clean": "rm -rf dist",
     "compile": "tsc",
     "test": "npm run compile && jest",
-    "bundle": "esbuild src/index.ts --bundle --platform=browser --format=iife --global-name=OperatingHours --target=es2020 --outfile=dist/all.js --minify=false"
+    "bundle": "npm run test && esbuild src/index.ts --bundle --platform=browser --format=iife --global-name=OperatingHours --target=es2020 --outfile=dist/all.js --minify=false"
   },
   "jest": {
     "roots": [
