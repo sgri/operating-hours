@@ -4,7 +4,6 @@ import { MonthOfOperation, YearOfOperation } from './models';
 import { MonthRow } from './components/MonthRow';
 import { YearTable } from './components/YearTable';
 
-const YEAR_COUNT = 10;
 // 3000 microseconds = 3 milliseconds (browser timer granularity may vary).
 const LOADING_DELAY_MS = 3;
 
@@ -42,14 +41,7 @@ export function App() {
           throw new Error('Дата введення в експлуатацію повинна бути ранішою за дату розрахунку.');
         }
         // Required entry point: use the existing YearOfOperation.calculate().
-        const calculated = YearOfOperation.calculate(commissioning, endDate);
-        const byYear = new Map(calculated.map(year => [year.year, year]));
-        const result = Array.from({ length: YEAR_COUNT }, (_, offset) => {
-          const year = commissioning.year + offset;
-          // Future / uncompleted years have no MonthOfOperation records.
-          return byYear.get(year) ?? new YearOfOperation(year, []);
-        });
-        setYears(result);
+        setYears(YearOfOperation.calculate(commissioning, endDate));
       } catch (cause) {
         setError(cause instanceof Error ? cause.message : 'Помилка розрахунку.');
       } finally {
