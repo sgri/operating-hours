@@ -1,0 +1,51 @@
+import { describe, expect, test } from '@jest/globals';
+import { Temporal } from '@js-temporal/polyfill';
+import { MonthOfOperation, YearOfOperation } from './models';
+
+describe('YearOfOperation.calculate', () => {
+    test('groups calculated months by year, including a partial final year', () => {
+        const commissioning = Temporal.PlainDate.from('2023-12-29');
+        const today = Temporal.PlainDate.from('2024-02-15');
+        const months = MonthOfOperation.calculate(commissioning, today);
+        const years = YearOfOperation.calculate(commissioning, today);
+
+        expect(years.map(year => year.year)).toEqual([2023, 2024]);
+        expect(years[0].months).toEqual(months.slice(0, 12));
+        expect(years[0].totalHours()).toEqual(8);
+        expect(years[0].totalSinceCommissioning()).toEqual(8);
+        expect(years[1].months).toEqual(months.slice(12));
+        expect(years[1].months[0].totalSinceCommissioning).toBe(224);
+        expect(Object.isFrozen(years[0].months)).toBe(true);
+    });
+
+    test('preserves all completed months across multiple full years', () => {
+        const commissioning = Temporal.PlainDate.from('2023-12-29');
+        const today = Temporal.PlainDate.from('2025-01-31');
+        const months = MonthOfOperation.calculate(commissioning, today);
+        const years = YearOfOperation.calculate(commissioning, today);
+
+        expect(years.map(year => year.year)).toEqual([2023, 2024, 2025]);
+        expect(years.every(year => year instanceof YearOfOperation)).toBe(true);
+        expect(years.map(year => year.months.map(month => month.month))).toEqual([
+            Array.from({length: 12}, (_, index) => index + 1),
+            Array.from({length: 12}, (_, index) => index + 1),
+            [1],
+        ]);
+        expect(years.flatMap(year => year.months)).toEqual(months);
+        expect(years[1].months[1].days).toHaveLength(29);
+        expect(years[2].months[0].totalSinceCommissioning).toBe(
+            months.reduce((total, month) => total + month.workingHours, 0),
+        );
+    });
+
+    test('returns no years when no month has completed', () => {
+        expect(YearOfOperation.calculate(
+            Temporal.PlainDate.from('2024-01-01'), Temporal.PlainDate.from('2024-01-02'),
+        )).toEqual([]);
+    });
+
+    test('propagates invalid date ranges', () => {
+        const date = Temporal.PlainDate.from('2024-01-01');
+        expect(() => YearOfOperation.calculate(date, date)).toThrow('Commissioning date must be before today');
+    });
+});

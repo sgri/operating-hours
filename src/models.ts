@@ -138,10 +138,24 @@ export class YearOfOperation {
         if (!Number.isInteger(year)) {
             throw new RangeError('Year must be an integer');
         }
+        if (!months) {
+            throw new RangeError('No months provided');
+        }
 
         this.year = year;
         this.months = Object.freeze([...months]);
         Object.freeze(this);
+    }
+
+    static calculate(commissioningDate: PlainDate, today: PlainDate): YearOfOperation[] {
+        const months = MonthOfOperation.calculate(commissioningDate, today);
+        const years: YearOfOperation[] = [];
+        for (const month of months) {
+            if (years.length === 0 || years[years.length - 1].year !== month.year) {
+                years.push(new YearOfOperation(month.year, months.filter(candidate => candidate.year === month.year)));
+            }
+        }
+        return years;
     }
 
     totalHours(): number {
@@ -149,7 +163,7 @@ export class YearOfOperation {
     }
 
     totalSinceCommissioning(): number {
-        return this.months[this.months.length - 1].workingHours;
+        return this.months[this.months.length - 1].totalSinceCommissioning;
     }
 
 }
