@@ -19,7 +19,6 @@ export function YearTable({ model, children }: YearTableProps) {
               <th scope="col">Місяць</th>
               <th scope="col">Кількість годин</th>
               <th scope="col">Всього з початку експлуатації</th>
-              <th scope="col">Підпис</th>
             </tr>
           </thead>
           <tbody>
@@ -28,7 +27,6 @@ export function YearTable({ model, children }: YearTableProps) {
               <th scope="row">ВСЬОГО</th>
               <td className="text-center">{total === 0 ? '—' : total}</td>
               <td className="text-center">{model.months.length === 0 || model.totalSinceCommissioning === 0 ? '—' : model.totalSinceCommissioning}</td>
-              <td />
             </tr>
           </tbody>
         </table>

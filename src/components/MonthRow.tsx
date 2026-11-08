@@ -20,7 +20,6 @@ export function MonthRow({ monthNumber, model }: MonthRowProps) {
       <td className="text-center">
         {hours === 0 ? '—' : model!.totalSinceCommissioning}
       </td>
-      <td aria-label={`Підпис: ${MONTH_NAMES[monthNumber - 1]}`} />
     </tr>
   );
 }
