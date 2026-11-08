@@ -14,10 +14,12 @@ export function YearTable({ model, children, today }: YearTableProps) {
   const completed = model.year < today.year;
   return (
     <section className="mb-4" aria-label={`Рік ${model.year}`}>
-      <h2 className="h5 text-center mb-2">Рік {model.year}</h2>
       <div className="table-responsive">
         <table className="table table-bordered table-sm align-middle operation-table mb-0">
           <thead className="table-light">
+            <tr>
+              <th colSpan={3}><h2 className="h5 text-center mb-2">Рік {model.year}</h2></th>
+            </tr>
             <tr>
               <th scope="col">Місяць</th>
               <th scope="col">Кількість годин</th>
