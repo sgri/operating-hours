@@ -3,7 +3,7 @@ import {HolidayInfo} from './models';
 import records = require('./ukraine-holidays-2014-2022.json');
 import PlainDate = Temporal.PlainDate;
 
-export { MonthOfOperation, HolidayInfo, WorkingDayStrategy } from './models';
+export { MonthOfOperation, DayInfo, HolidayInfo, WorkingDayStrategy } from './models';
 
 export class Holidays {
   private readonly holidays: Map<string, HolidayInfo> = new Map();

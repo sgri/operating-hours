@@ -16,6 +16,7 @@ export interface HolidayInfo extends HolidayRecord {
 export interface DayInfo {
     readonly date: PlainDate;
     readonly holidayInfo: HolidayInfo | null;
+    readonly becauseWeekend: boolean;
 }
 
 export interface WorkingDayStrategy {
@@ -57,16 +58,16 @@ export class WarWorkingDayStrategy implements WorkingDayStrategy {
 export class MonthOfOperation {
     readonly year: number;
     readonly month: number;
-    readonly days: readonly PlainDate[];
+    readonly days: readonly DayInfo[];
 
-    constructor(year: number, month: number, days: readonly PlainDate[]) {
+    constructor(year: number, month: number, days: readonly DayInfo[]) {
         if (!Number.isInteger(year)) {
             throw new RangeError('Year must be an integer');
         }
         if (!Number.isInteger(month) || month < 1 || month > 12) {
             throw new RangeError('Month must be an integer from 1 to 12');
         }
-        if (days.some(day => day.year !== year || day.month !== month)) {
+        if (days.some(day => day.date.year !== year || day.date.month !== month)) {
             throw new RangeError('Each day must be within the specified year and month');
         }
 
@@ -82,17 +83,16 @@ export class MonthOfOperation {
         const war = new WarWorkingDayStrategy();
         const cutoff = PlainDate.from('2022-02-24');
 
-        for (let month = commissioningDate.with({day: 1});
-             PlainDate.compare(month.add({months: 1}).subtract({days: 1}), today) <= 0;
-             month = month.add({months: 1})) {
-            const days: PlainDate[] = [];
-            const end = month.add({months: 1});
-            for (let day = month; PlainDate.compare(day, end) < 0; day = day.add({days: 1})) {
-                if (PlainDate.compare(day, commissioningDate) <= 0) continue;
+        for (let startOfMonth = commissioningDate.with({day: 1});
+             PlainDate.compare(startOfMonth.add({months: 1}).subtract({days: 1}), today) <= 0;
+             startOfMonth = startOfMonth.add({months: 1})) {
+            const days: DayInfo[] = [];
+            const endOfMonth = startOfMonth.add({months: 1});
+            for (let day = startOfMonth; PlainDate.compare(day, endOfMonth) < 0; day = day.add({days: 1})) {
                 const strategy: WorkingDayStrategy = PlainDate.compare(day, cutoff) < 0 ? preWar : war;
-                if (strategy.getHoliday(day) === null && !strategy.isWeekend(day)) days.push(day);
+                days.push({date: day, holidayInfo: strategy.getHoliday(day), becauseWeekend: strategy.isWeekend(day)});
             }
-            months.push(new MonthOfOperation(month.year, month.month, days));
+            months.push(new MonthOfOperation(startOfMonth.year, startOfMonth.month, days));
         }
         return months;
     }
