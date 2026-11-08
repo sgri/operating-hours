@@ -2,9 +2,8 @@ import { describe, expect, test } from '@jest/globals';
 import { Temporal } from '@js-temporal/polyfill';
 import { DayInfo, MonthOfOperation } from './models';
 
-const dayInfo = (date: string): DayInfo => ({
-    date: Temporal.PlainDate.from(date), holidayInfo: null, becauseWeekend: false, outOfRange: false,
-});
+const dayInfo = (date: string): DayInfo =>
+    new DayInfo(Temporal.PlainDate.from(date), null, false, false);
 
 describe('MonthOfOperation model', () => {
     test.each([2023, 2024])('matches calendar month lengths in %s', year => {
@@ -84,6 +83,20 @@ describe('MonthOfOperation model', () => {
         expect(months[1].days[2].holidayInfo).toMatchObject({isTransferred: true});
         expect(months[1].days[2].holidayInfo?.originalDate.toString()).toBe('2022-01-01');
         expect(months[1].days[2].becauseWeekend).toBe(false);
+    });
+
+    test('identifies working days independently of the commissioning range', () => {
+        const [month] = MonthOfOperation.calculate(
+            Temporal.PlainDate.from('2022-01-10'), Temporal.PlainDate.from('2022-01-31'),
+        );
+
+        expect(month.days[3]).toBeInstanceOf(DayInfo);
+        expect(month.days[3].outOfRange).toBe(true);
+        expect(month.days[3].isWorkingDay()).toBe(true);
+        expect(month.days[6].isWorkingDay()).toBe(false); // holiday
+        expect(month.days[7].isWorkingDay()).toBe(false); // weekend
+        expect(month.days[0].isWorkingDay()).toBe(false); // holiday and weekend
+        expect(month.days[10].isWorkingDay()).toBe(true);
     });
 
     test('preserves the supplied dates and accepts an empty month', () => {
