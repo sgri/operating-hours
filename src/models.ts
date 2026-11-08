@@ -17,6 +17,7 @@ export interface DayInfo {
     readonly date: PlainDate;
     readonly holidayInfo: HolidayInfo | null;
     readonly becauseWeekend: boolean;
+    readonly outOfRange: boolean;
 }
 
 export interface WorkingDayStrategy {
@@ -90,7 +91,12 @@ export class MonthOfOperation {
             const endOfMonth = startOfMonth.add({months: 1});
             for (let day = startOfMonth; PlainDate.compare(day, endOfMonth) < 0; day = day.add({days: 1})) {
                 const strategy: WorkingDayStrategy = PlainDate.compare(day, cutoff) < 0 ? preWar : war;
-                days.push({date: day, holidayInfo: strategy.getHoliday(day), becauseWeekend: strategy.isWeekend(day)});
+                days.push({
+                    date: day,
+                    holidayInfo: strategy.getHoliday(day),
+                    becauseWeekend: strategy.isWeekend(day),
+                    outOfRange: PlainDate.compare(day, commissioningDate) <= 0,
+                });
             }
             months.push(new MonthOfOperation(startOfMonth.year, startOfMonth.month, days));
         }

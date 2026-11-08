@@ -3,10 +3,43 @@ import { Temporal } from '@js-temporal/polyfill';
 import { DayInfo, MonthOfOperation } from './models';
 
 const dayInfo = (date: string): DayInfo => ({
-    date: Temporal.PlainDate.from(date), holidayInfo: null, becauseWeekend: false,
+    date: Temporal.PlainDate.from(date), holidayInfo: null, becauseWeekend: false, outOfRange: false,
 });
 
 describe('MonthOfOperation model', () => {
+    test.each([2023, 2024])('matches calendar month lengths in %s', year => {
+        const months = MonthOfOperation.calculate(
+            Temporal.PlainDate.from({year, month: 1, day: 15}),
+            Temporal.PlainDate.from({year, month: 12, day: 31}),
+        );
+
+        expect(months).toHaveLength(12);
+        months.forEach((month, index) => {
+            expect(month.month).toBe(index + 1);
+            expect(month.days).toHaveLength(Temporal.PlainDate.from({year, month: index + 1, day: 1}).daysInMonth);
+        });
+    });
+
+    test('marks dates on or before commissioning as out of range', () => {
+        const months = MonthOfOperation.calculate(
+            Temporal.PlainDate.from('2022-02-21'), Temporal.PlainDate.from('2022-03-31'),
+        );
+
+        expect(months[0].days.map(day => day.outOfRange)).toEqual([
+            ...Array(21).fill(true), ...Array(7).fill(false),
+        ]);
+        expect(months[1].days.every(day => day.outOfRange === false)).toBe(true);
+    });
+
+    test.each(['2024-02-01', '2024-02-29'])('marks the commissioning boundary on %s', date => {
+        const [month] = MonthOfOperation.calculate(
+            Temporal.PlainDate.from(date), Temporal.PlainDate.from('2024-02-29'),
+        );
+        expect(month.days.map(day => day.outOfRange)).toEqual(
+            month.days.map(day => day.date.day <= Temporal.PlainDate.from(date).day),
+        );
+    });
+
     test('includes every date and applies weekend rules across the wartime transition', () => {
         const months = MonthOfOperation.calculate(
             Temporal.PlainDate.from('2022-02-21'), Temporal.PlainDate.from('2022-03-31'),
