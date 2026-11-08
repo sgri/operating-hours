@@ -1,11 +1,16 @@
 import type { ReactNode } from 'react';
 import type { Temporal } from '@js-temporal/polyfill';
 import type { YearOfOperation } from '../models';
+import * as buffer from "node:buffer";
 
 interface YearTableProps {
   model: YearOfOperation;
   children: ReactNode;
   today: Temporal.PlainDate;
+}
+
+function getTooltipForLastRow(isCompleted: boolean): string | undefined {
+  return isCompleted ? undefined : "Рік ще не закінчився";
 }
 
 /** The MonthRow components are supplied through children. */
@@ -30,8 +35,8 @@ export function YearTable({ model, children, today }: YearTableProps) {
             {children}
             <tr className="table-light fw-bold">
               <th scope="row">ВСЬОГО</th>
-              <td className="text-center">{completed ? (total === 0 ? '—' : total) : null}</td>
-              <td className="text-center">{completed ? (model.months.length === 0 || model.totalSinceCommissioning === 0 ? '—' : model.totalSinceCommissioning) : null}</td>
+              <td className="text-center" title={getTooltipForLastRow(completed)}>{completed ? (total === 0 ? '—' : total) : null}</td>
+              <td className="text-center" title={getTooltipForLastRow(completed)}>{completed ? (model.months.length === 0 || model.totalSinceCommissioning === 0 ? '—' : model.totalSinceCommissioning) : null}</td>
             </tr>
           </tbody>
         </table>
