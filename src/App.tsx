@@ -54,7 +54,7 @@ export function App() {
 
   return (
     <main className={`container py-4 ${loading ? 'is-loading' : ''}`} aria-busy={loading}>
-      <h1 className="h3 mb-4">Облік напрацювання обладнання</h1>
+      <h1 className="h3 mb-4">Розрахунок напрацювання обладнання</h1>
       <form onSubmit={calculate} className="row g-3 align-items-end mb-4">
         <div className="col-12 col-md-5">
           <label className="form-label" htmlFor="commissioningDate">Дата введення в експлуатацію</label>
