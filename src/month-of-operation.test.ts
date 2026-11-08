@@ -29,11 +29,22 @@ describe('MonthOfOperation model', () => {
             ...Array(21).fill(true), ...Array(7).fill(false),
         ]);
         expect(months[2].days.every(day => day.outOfRange === false)).toBe(true);
+        expect(months.map(month => month.totalSinceCommissioning)).toEqual([0, 48, 264]);
+    });
+
+    test('carries cumulative working hours across a year boundary', () => {
+        const months = MonthOfOperation.calculate(
+            Temporal.PlainDate.from('2023-12-29'), Temporal.PlainDate.from('2024-01-31'),
+        );
+
+        expect(months[11].totalSinceCommissioning).toBe(8);
+        expect(months[12].workingHours).toBe(216);
+        expect(months[12].totalSinceCommissioning).toBe(224);
     });
 
     test.each(['2024-02-01', '2024-02-29'])('marks the commissioning boundary on %s', date => {
         const [january, month] = MonthOfOperation.calculate(
-            Temporal.PlainDate.from(date), Temporal.PlainDate.from('2024-02-29'),
+            Temporal.PlainDate.from(date), Temporal.PlainDate.from('2024-03-01'),
         );
         expect(january.days.every(day => day.outOfRange)).toBe(true);
         expect(month.days.map(day => day.outOfRange)).toEqual(
@@ -59,16 +70,19 @@ describe('MonthOfOperation model', () => {
         expect(MonthOfOperation.calculate(
             Temporal.PlainDate.from('2024-02-01'), Temporal.PlainDate.from('2024-02-28'),
         ).map(month => month.month)).toEqual([1]);
-        expect(MonthOfOperation.calculate(
-            Temporal.PlainDate.from('2024-03-01'), Temporal.PlainDate.from('2024-02-29'),
-        ).map(month => month.month)).toEqual([1, 2]);
         const months = MonthOfOperation.calculate(
-            Temporal.PlainDate.from('2024-02-29'), Temporal.PlainDate.from('2024-02-29'),
+            Temporal.PlainDate.from('2024-02-29'), Temporal.PlainDate.from('2024-03-01'),
         );
         expect(months.map(month => month.month)).toEqual([1, 2]);
         expect(months[1].days).toHaveLength(29);
         expect(months[1].days[0].date.toString()).toBe('2024-02-01');
         expect(months[1].days[28].date.toString()).toBe('2024-02-29');
+    });
+
+    test.each(['2024-02-29', '2024-03-01'])('rejects commissioning date %s on or after today', date => {
+        expect(() => MonthOfOperation.calculate(
+            Temporal.PlainDate.from(date), Temporal.PlainDate.from('2024-02-29'),
+        )).toThrow('Commissioning date must be before today');
     });
 
     test('applies pre-war holidays and handles a year boundary', () => {
@@ -111,7 +125,24 @@ describe('MonthOfOperation model', () => {
 
         expect(month.days).toEqual(dates);
         expect(month.days).not.toBe(dates);
+        expect(month.totalSinceCommissioning).toBe(0);
         expect(new MonthOfOperation(2024, 2, []).days).toEqual([]);
+    });
+
+    test('returns an immutable copy with the supplied total', () => {
+        const month = new MonthOfOperation(2024, 2, [dayInfo('2024-02-01')]);
+        const copy = month.withTotalSinceCommissioning(42);
+        const updated = copy.withTotalSinceCommissioning(84);
+
+        expect(copy).toBeInstanceOf(MonthOfOperation);
+        expect(copy).not.toBe(month);
+        expect(copy.days).toEqual(month.days);
+        expect(copy.workingHours).toBe(month.workingHours);
+        expect(month.totalSinceCommissioning).toBe(0);
+        expect(copy.totalSinceCommissioning).toBe(42);
+        expect(updated.totalSinceCommissioning).toBe(84);
+        expect(Object.isFrozen(copy)).toBe(true);
+        expect(Object.isFrozen(copy.days)).toBe(true);
     });
 
     test('protects its properties and copied days from mutation', () => {

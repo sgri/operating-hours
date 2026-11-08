@@ -66,7 +66,9 @@ export class WarWorkingDayStrategy implements WorkingDayStrategy {
 export class MonthOfOperation {
     readonly year: number;
     readonly month: number;
-    readonly days: readonly DayInfo[];
+    readonly days:
+    readonly DayInfo[];
+    readonly totalSinceCommissioning: number = 0;
 
     constructor(year: number, month: number, days: readonly DayInfo[]) {
         if (!Number.isInteger(year)) {
@@ -85,6 +87,10 @@ export class MonthOfOperation {
         Object.freeze(this);
     }
 
+    withTotalSinceCommissioning(totalSinceCommissioning: number): MonthOfOperation {
+        return Object.freeze(Object.assign(Object.create(Object.getPrototypeOf(this)), this, {totalSinceCommissioning}));
+    }
+
     get workingDays(): number {
         return this.days.filter(day => day.isWorkingDay()).length;
     }
@@ -94,11 +100,14 @@ export class MonthOfOperation {
     }
 
     static calculate(commissioningDate: PlainDate, today: PlainDate): MonthOfOperation[] {
+        if (PlainDate.compare(commissioningDate, today) >= 0) {
+            throw new RangeError('Commissioning date must be before today');
+        }
         const months: MonthOfOperation[] = [];
         const preWar = new PreWarWorkingDayStrategy();
         const war = new WarWorkingDayStrategy();
         const cutoff = PlainDate.from('2022-02-24');
-
+        let totalSinceCommissioning:number = 0;
         for (let startOfMonth = commissioningDate.with({day: 1}).with({month : 1});
              PlainDate.compare(startOfMonth.add({months: 1}).subtract({days: 1}), today) <= 0;
              startOfMonth = startOfMonth.add({months: 1})) {
@@ -113,8 +122,34 @@ export class MonthOfOperation {
                     PlainDate.compare(day, commissioningDate) <= 0,
                 ));
             }
-            months.push(new MonthOfOperation(startOfMonth.year, startOfMonth.month, days));
+            const m = new MonthOfOperation(startOfMonth.year, startOfMonth.month, days);
+            totalSinceCommissioning += m.workingHours;
+            months.push(m.withTotalSinceCommissioning(totalSinceCommissioning));
         }
         return months;
     }
+}
+
+export class YearOfOperation {
+    readonly year: number;
+    readonly months: readonly MonthOfOperation[];
+
+    constructor(year: number, months: readonly MonthOfOperation[]) {
+        if (!Number.isInteger(year)) {
+            throw new RangeError('Year must be an integer');
+        }
+
+        this.year = year;
+        this.months = Object.freeze([...months]);
+        Object.freeze(this);
+    }
+
+    totalHours(): number {
+        return this.months.reduce((total, month) => total + month.workingHours, 0);
+    }
+
+    totalSinceCommissioning(): number {
+        return this.months[this.months.length - 1].workingHours;
+    }
+
 }
