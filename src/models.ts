@@ -85,6 +85,14 @@ export class MonthOfOperation {
         Object.freeze(this);
     }
 
+    get workingDays(): number {
+        return this.days.filter(day => day.isWorkingDay()).length;
+    }
+
+    get workingHours(): number {
+        return this.workingDays * 8;
+    }
+
     static calculate(commissioningDate: PlainDate, today: PlainDate): MonthOfOperation[] {
         const months: MonthOfOperation[] = [];
         const preWar = new PreWarWorkingDayStrategy();
