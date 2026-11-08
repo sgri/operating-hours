@@ -3,7 +3,7 @@ const path = require('node:path');
 
 const projectDir = path.resolve(__dirname, '..');
 const templatePath = path.join(projectDir, 'index.template.html');
-const outputPath = path.join(projectDir, 'index.html');
+const outputPath = path.join(projectDir, 'dist', 'operating-hours.html');
 const cssPath = path.join(projectDir, 'dist', 'all.css');
 const jsPath = path.join(projectDir, 'dist', 'all.js');
 
