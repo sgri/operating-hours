@@ -6,9 +6,8 @@
     "clean": "node -e \"require('fs').rmSync('dist', {recursive:true, force:true})\"",
     "compile": "tsc",
     "test": "npm run compile && jest",
-    "bundle": "npm run test && esbuild src/index.tsx --bundle --platform=browser --format=iife --target=es2020 --outfile=dist/all.js --minify=false --loader:.css=css",
-    "build": "npm run bundle",
-    "watch": "esbuild src/index.tsx --bundle --platform=browser --format=iife --target=es2020 --outfile=dist/all.js --loader:.css=css --watch"
+    "build": "npm run test && esbuild src/index.tsx --bundle --platform=browser --format=iife --target=es2020 --outfile=dist/all.js --minify=false --loader:.css=css",
+    "watch": "npm run build -- --watch"
   },
   "jest": {
     "roots": [
