@@ -53,7 +53,7 @@ export function App() {
   }
 
   return (
-    <main className={`container py-4 ${loading ? 'is-loading' : ''}`} aria-busy={loading}>
+    <main className={`container-fluid py-4 ${loading ? 'is-loading' : ''}`} aria-busy={loading}>
       <h1 className="h3 mb-4">Розрахунок напрацювання обладнання</h1>
       <form onSubmit={calculate} className="row g-3 align-items-end mb-4">
         <div className="col-12 col-md-5">
@@ -74,19 +74,21 @@ export function App() {
       </form>
 
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
-      {calculationDate && years.map(year => {
-        const months = new Map<number, MonthOfOperation>(year.months.map(month => [month.month, month]));
-        return (
-          <YearTable key={year.year} model={year} today={calculationDate}>
-            {Array.from({ length: 12 }, (_, index) => {
-              const model = months.get(index + 1);
-              return model
-                ? <MonthRow key={index + 1} monthNumber={index + 1} model={model} today={calculationDate} />
-                : <UncalculatedMonthRow key={index + 1} monthNumber={index + 1} year={year.year} today={calculationDate} />;
-            })}
-          </YearTable>
-        );
-      })}
+      <div className="year-tables">
+        {calculationDate && years.map(year => {
+          const months = new Map<number, MonthOfOperation>(year.months.map(month => [month.month, month]));
+          return (
+            <YearTable key={year.year} model={year} today={calculationDate}>
+              {Array.from({ length: 12 }, (_, index) => {
+                const model = months.get(index + 1);
+                return model
+                  ? <MonthRow key={index + 1} monthNumber={index + 1} model={model} today={calculationDate} />
+                  : <UncalculatedMonthRow key={index + 1} monthNumber={index + 1} year={year.year} today={calculationDate} />;
+              })}
+            </YearTable>
+          );
+        })}
+      </div>
     </main>
   );
 }
