@@ -82,7 +82,7 @@ export function App() {
               const model = months.get(index + 1);
               return model
                 ? <MonthRow key={index + 1} monthNumber={index + 1} model={model} today={calculationDate} />
-                : <UncalculatedMonthRow key={index + 1} monthNumber={index + 1} />;
+                : <UncalculatedMonthRow key={index + 1} monthNumber={index + 1} year={year.year} today={calculationDate} />;
             })}
           </YearTable>
         );

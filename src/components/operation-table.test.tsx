@@ -9,8 +9,13 @@ const date = (value: string) => Temporal.PlainDate.from(value);
 
 describe('operation table', () => {
   test('leaves uncalculated months empty but preserves zero-hour completed months', () => {
-    expect(renderToStaticMarkup(<UncalculatedMonthRow monthNumber={2} />)).toContain('<td class="text-center"></td>');
+    expect(renderToStaticMarkup(<UncalculatedMonthRow monthNumber={2} year={2024} today={date('2024-03-01')} />)).toContain('<td class="text-center"></td>');
     expect(renderToStaticMarkup(<MonthRow monthNumber={1} model={new MonthOfOperation(2024, 1, [])} today={date('2024-03-01')} />)).toContain('—');
+  });
+
+  test.each([2, 3])('shows an unfinished-month tooltip for uncalculated month %s', monthNumber => {
+    const html = renderToStaticMarkup(<UncalculatedMonthRow monthNumber={monthNumber} year={2024} today={date('2024-02-15')} />);
+    expect(html.match(/title="Місяць ще не закінчився"/g)).toHaveLength(2);
   });
 
   test('renders a calendar highlighting working days for a completed month', () => {
@@ -73,7 +78,7 @@ describe('operation table', () => {
       expect(totals).toContain(`>${model.totalHours}</td>`);
       expect(totals).toContain(`>${model.totalSinceCommissioning}</td>`);
     } else {
-      expect(totals).toContain('<td class="text-center"></td><td class="text-center"></td>');
+      expect(totals).toContain('<td class="text-center" title="Рік ще не закінчився"></td><td class="text-center" title="Рік ще не закінчився"></td>');
     }
   });
 
