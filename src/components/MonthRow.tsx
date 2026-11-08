@@ -30,10 +30,10 @@ export function MonthRow({ monthNumber, model, today }: MonthRowProps) {
     <tr>
       <th scope="row" className="fw-normal">{MONTH_NAMES[monthNumber - 1]}</th>
       <td className="text-center">
-        {completed ? (
+        {completed && hours > 0 ? (
           <details className="month-calendar">
             <summary aria-label={`Календар: ${MONTH_NAMES[monthNumber - 1]} ${model.year}, годин: ${hours}`}>
-              {hours === 0 ? '—' : hours}
+              {hours}
             </summary>
             <div className="month-calendar-grid" aria-label={`${MONTH_NAMES[monthNumber - 1]} ${model.year}`}>
               {['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'].map(day => <strong key={day}>{day}</strong>)}
@@ -48,7 +48,7 @@ export function MonthRow({ monthNumber, model, today }: MonthRowProps) {
               ))}
             </div>
           </details>
-        ) : null}
+        ) : completed ? (hours === 0 ? '—' : hours) : null}
       </td>
       <td className="text-center">
         {completed ? (hours === 0 ? '—' : model.totalSinceCommissioning) : null}
