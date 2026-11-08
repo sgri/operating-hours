@@ -23,7 +23,7 @@ export class DayInfo {
     }
 
     isWorkingDay(): boolean {
-        return this.holidayInfo === null && !this.becauseWeekend;
+        return this.holidayInfo === null && !this.becauseWeekend && !this.outOfRange;
     }
 }
 
@@ -99,7 +99,7 @@ export class MonthOfOperation {
         const war = new WarWorkingDayStrategy();
         const cutoff = PlainDate.from('2022-02-24');
 
-        for (let startOfMonth = commissioningDate.with({day: 1});
+        for (let startOfMonth = commissioningDate.with({day: 1}).with({month : 1});
              PlainDate.compare(startOfMonth.add({months: 1}).subtract({days: 1}), today) <= 0;
              startOfMonth = startOfMonth.add({months: 1})) {
             const days: DayInfo[] = [];

@@ -24,16 +24,18 @@ describe('MonthOfOperation model', () => {
             Temporal.PlainDate.from('2022-02-21'), Temporal.PlainDate.from('2022-03-31'),
         );
 
-        expect(months[0].days.map(day => day.outOfRange)).toEqual([
+        expect(months[0].days.every(day => day.outOfRange)).toBe(true);
+        expect(months[1].days.map(day => day.outOfRange)).toEqual([
             ...Array(21).fill(true), ...Array(7).fill(false),
         ]);
-        expect(months[1].days.every(day => day.outOfRange === false)).toBe(true);
+        expect(months[2].days.every(day => day.outOfRange === false)).toBe(true);
     });
 
     test.each(['2024-02-01', '2024-02-29'])('marks the commissioning boundary on %s', date => {
-        const [month] = MonthOfOperation.calculate(
+        const [january, month] = MonthOfOperation.calculate(
             Temporal.PlainDate.from(date), Temporal.PlainDate.from('2024-02-29'),
         );
+        expect(january.days.every(day => day.outOfRange)).toBe(true);
         expect(month.days.map(day => day.outOfRange)).toEqual(
             month.days.map(day => day.date.day <= Temporal.PlainDate.from(date).day),
         );
@@ -44,55 +46,59 @@ describe('MonthOfOperation model', () => {
             Temporal.PlainDate.from('2022-02-21'), Temporal.PlainDate.from('2022-03-31'),
         );
 
-        expect(months.map(month => [month.year, month.month])).toEqual([[2022, 2], [2022, 3]]);
-        expect(months[0].days.map(day => day.date.day)).toEqual(Array.from({length: 28}, (_, i) => i + 1));
-        expect(months[1].days).toHaveLength(31);
-        expect(months[0].days[18].becauseWeekend).toBe(true); // pre-war Saturday
-        expect(months[0].days[25].becauseWeekend).toBe(false); // wartime Saturday
-        expect(months[0].days[26].becauseWeekend).toBe(true); // wartime Sunday
-        expect(months[1].days[7].holidayInfo).toBeNull();
+        expect(months.map(month => [month.year, month.month])).toEqual([[2022, 1], [2022, 2], [2022, 3]]);
+        expect(months[1].days.map(day => day.date.day)).toEqual(Array.from({length: 28}, (_, i) => i + 1));
+        expect(months[2].days).toHaveLength(31);
+        expect(months[1].days[18].becauseWeekend).toBe(true); // pre-war Saturday
+        expect(months[1].days[25].becauseWeekend).toBe(false); // wartime Saturday
+        expect(months[1].days[26].becauseWeekend).toBe(true); // wartime Sunday
+        expect(months[2].days[7].holidayInfo).toBeNull();
     });
 
-    test('excludes incomplete months but includes the entire commissioning month', () => {
+    test('excludes incomplete months and includes completed months before commissioning', () => {
         expect(MonthOfOperation.calculate(
             Temporal.PlainDate.from('2024-02-01'), Temporal.PlainDate.from('2024-02-28'),
-        )).toEqual([]);
+        ).map(month => month.month)).toEqual([1]);
         expect(MonthOfOperation.calculate(
             Temporal.PlainDate.from('2024-03-01'), Temporal.PlainDate.from('2024-02-29'),
-        )).toEqual([]);
+        ).map(month => month.month)).toEqual([1, 2]);
         const months = MonthOfOperation.calculate(
             Temporal.PlainDate.from('2024-02-29'), Temporal.PlainDate.from('2024-02-29'),
         );
-        expect(months).toHaveLength(1);
-        expect(months[0].days).toHaveLength(29);
-        expect(months[0].days[0].date.toString()).toBe('2024-02-01');
-        expect(months[0].days[28].date.toString()).toBe('2024-02-29');
+        expect(months.map(month => month.month)).toEqual([1, 2]);
+        expect(months[1].days).toHaveLength(29);
+        expect(months[1].days[0].date.toString()).toBe('2024-02-01');
+        expect(months[1].days[28].date.toString()).toBe('2024-02-29');
     });
 
     test('applies pre-war holidays and handles a year boundary', () => {
         const months = MonthOfOperation.calculate(
             Temporal.PlainDate.from('2021-12-30'), Temporal.PlainDate.from('2022-01-31'),
         );
-        expect(months.map(month => [month.year, month.month])).toEqual([[2021, 12], [2022, 1]]);
-        expect(months[1].days[6].holidayInfo).toMatchObject({nonWorking: true, isTransferred: false});
-        expect(months[1].days[6].becauseWeekend).toBe(false);
-        expect(months[1].days[7].holidayInfo).toBeNull();
-        expect(months[1].days[7].becauseWeekend).toBe(true);
-        expect(months[1].days[0].holidayInfo).toMatchObject({nonWorking: true, isTransferred: false});
-        expect(months[1].days[0].becauseWeekend).toBe(true);
-        expect(months[1].days[2].holidayInfo).toMatchObject({isTransferred: true});
-        expect(months[1].days[2].holidayInfo?.originalDate.toString()).toBe('2022-01-01');
-        expect(months[1].days[2].becauseWeekend).toBe(false);
+        expect(months.map(month => [month.year, month.month])).toEqual([
+            ...Array.from({length: 12}, (_, i) => [2021, i + 1]), [2022, 1],
+        ]);
+        expect(months.slice(0, 11).every(month => month.days.every(day => day.outOfRange))).toBe(true);
+        const january = months[12];
+        expect(january.days[6].holidayInfo).toMatchObject({nonWorking: true, isTransferred: false});
+        expect(january.days[6].becauseWeekend).toBe(false);
+        expect(january.days[7].holidayInfo).toBeNull();
+        expect(january.days[7].becauseWeekend).toBe(true);
+        expect(january.days[0].holidayInfo).toMatchObject({nonWorking: true, isTransferred: false});
+        expect(january.days[0].becauseWeekend).toBe(true);
+        expect(january.days[2].holidayInfo).toMatchObject({isTransferred: true});
+        expect(january.days[2].holidayInfo?.originalDate.toString()).toBe('2022-01-01');
+        expect(january.days[2].becauseWeekend).toBe(false);
     });
 
-    test('identifies working days independently of the commissioning range', () => {
+    test('identifies working days within the commissioning range', () => {
         const [month] = MonthOfOperation.calculate(
             Temporal.PlainDate.from('2022-01-10'), Temporal.PlainDate.from('2022-01-31'),
         );
 
         expect(month.days[3]).toBeInstanceOf(DayInfo);
         expect(month.days[3].outOfRange).toBe(true);
-        expect(month.days[3].isWorkingDay()).toBe(true);
+        expect(month.days[3].isWorkingDay()).toBe(false);
         expect(month.days[6].isWorkingDay()).toBe(false); // holiday
         expect(month.days[7].isWorkingDay()).toBe(false); // weekend
         expect(month.days[0].isWorkingDay()).toBe(false); // holiday and weekend
