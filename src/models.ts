@@ -158,11 +158,11 @@ export class YearOfOperation {
         return years;
     }
 
-    totalHours(): number {
+    get totalHours(): number {
         return this.months.reduce((total, month) => total + month.workingHours, 0);
     }
 
-    totalSinceCommissioning(): number {
+    get totalSinceCommissioning(): number {
         return this.months[this.months.length - 1].totalSinceCommissioning;
     }
 
