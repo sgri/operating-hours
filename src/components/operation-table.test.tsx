@@ -1,7 +1,7 @@
 import { describe, expect, test } from '@jest/globals';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Temporal } from '@js-temporal/polyfill';
-import { MonthOfOperation, YearOfOperation } from '../models';
+import { DayInfo, MonthOfOperation, YearOfOperation } from '../models';
 import { MonthRow, UncalculatedMonthRow } from './MonthRow';
 import { YearTable } from './YearTable';
 
@@ -35,6 +35,24 @@ describe('operation table', () => {
 
     expect(january).toContain('class="month-calendar-commissioning" aria-label="2022-01-15 неробочий день"');
     expect(february).not.toContain('month-calendar-commissioning');
+  });
+
+  test('shows weekend and holiday reasons, including the original date of a transfer', () => {
+    const newYear = { date: date('2022-01-01'), name: 'Новий рік', nonWorking: true, isTransferred: false, originalDate: date('2022-01-01') };
+    const month = new MonthOfOperation(2022, 1, [
+      new DayInfo(date('2022-01-01'), newYear, true, false),
+      new DayInfo(date('2022-01-02'), null, true, false),
+      new DayInfo(date('2022-01-03'), { ...newYear, date: date('2022-01-03'), isTransferred: true }, false, false),
+      new DayInfo(date('2022-01-04'), null, false, false),
+      new DayInfo(date('2022-01-05'), null, false, true),
+    ]);
+    const html = renderToStaticMarkup(<MonthRow monthNumber={1} model={month} today={date('2022-02-01')} />);
+
+    expect(html).toContain('aria-label="2022-01-01 неробочий день" title="Субота, Новий рік"');
+    expect(html).toContain('aria-label="2022-01-02 неробочий день" title="Неділя"');
+    expect(html).toContain('aria-label="2022-01-03 неробочий день" title="Новий рік перенесено з 1 січня"');
+    expect(html).toContain('aria-label="2022-01-04 робочий день">');
+    expect(html).toContain('aria-label="2022-01-05 неробочий день">');
   });
 
   test('does not render a calendar for an incomplete month', () => {
