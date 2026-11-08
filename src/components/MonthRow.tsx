@@ -69,7 +69,7 @@ export function MonthRow({monthNumber, model, today}: MonthRowProps) {
                                 <span key={day.date.toString()}
                                       className={day.isCommissioningDate ? 'month-calendar-commissioning' : day.isWorkingDay() ? 'month-calendar-working' : undefined}
                                       aria-label={`${day.date.toString()} ${day.isWorkingDay() ? 'робочий день' : 'неробочий день'}`}
-                                      title={dayTooltip(day)}>
+                                      title={day.isCommissioningDate ? "Дата введення в експлуатацію" : dayTooltip(day)}>
                   {day.date.day}
                 </span>
                             ))}
