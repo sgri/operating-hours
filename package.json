@@ -3,10 +3,12 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
-    "clean": "rm -rf dist",
+    "clean": "node -e \"require('fs').rmSync('dist', {recursive:true, force:true})\"",
     "compile": "tsc",
     "test": "npm run compile && jest",
-    "bundle": "npm run test && esbuild src/index.ts --bundle --platform=browser --format=iife --global-name=OperatingHours --target=es2020 --outfile=dist/all.js --minify=false"
+    "bundle": "npm run test && esbuild src/index.tsx --bundle --platform=browser --format=iife --target=es2020 --outfile=dist/all.js --minify=false --loader:.css=css",
+    "build": "npm run bundle",
+    "watch": "esbuild src/index.tsx --bundle --platform=browser --format=iife --target=es2020 --outfile=dist/all.js --loader:.css=css --watch"
   },
   "jest": {
     "roots": [
@@ -31,10 +33,16 @@
   "homepage": "https://github.com/sgri/operating-hours#readme",
   "devDependencies": {
     "esbuild": "^0.28.2",
-    "jest": "^30.5.2"
+    "jest": "^30.5.2",
+    "typescript": "^5.9.3",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@types/jest": "^30.0.0"
   },
   "dependencies": {
     "@js-temporal/polyfill": "^0.5.1",
-    "bootstrap": "^5.3.8"
+    "bootstrap": "^5.3.8",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
   }
 }

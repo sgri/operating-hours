@@ -1,0 +1,13 @@
+body { background: #f7f8fa; }
+.operation-table { background: white; min-width: 560px; }
+.operation-table th, .operation-table td { border-color: #9099a5; padding: .35rem .6rem; }
+.operation-table th:first-child { width: 23%; }
+.operation-table td:nth-child(2) { width: 20%; }
+.operation-table td:nth-child(3) { width: 36%; }
+.operation-table td:nth-child(4) { width: 21%; }
+.is-loading, .is-loading * { cursor: wait !important; }
+@media print {
+  body { background: white; }
+  form, h1, .alert { display: none !important; }
+  section { break-inside: avoid; }
+}
