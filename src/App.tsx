@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Temporal } from '@js-temporal/polyfill';
 import { MonthOfOperation, YearOfOperation } from './models';
-import { MonthRow } from './components/MonthRow';
+import { MonthRow, UncalculatedMonthRow } from './components/MonthRow';
 import { YearTable } from './components/YearTable';
 
 // 3000 microseconds = 3 milliseconds (browser timer granularity may vary).
@@ -78,9 +78,12 @@ export function App() {
         const months = new Map<number, MonthOfOperation>(year.months.map(month => [month.month, month]));
         return (
           <YearTable key={year.year} model={year} today={calculationDate}>
-            {Array.from({ length: 12 }, (_, index) =>
-              <MonthRow key={index + 1} monthNumber={index + 1} model={months.get(index + 1)} today={calculationDate} />
-            )}
+            {Array.from({ length: 12 }, (_, index) => {
+              const model = months.get(index + 1);
+              return model
+                ? <MonthRow key={index + 1} monthNumber={index + 1} model={model} today={calculationDate} />
+                : <UncalculatedMonthRow key={index + 1} monthNumber={index + 1} />;
+            })}
           </YearTable>
         );
       })}

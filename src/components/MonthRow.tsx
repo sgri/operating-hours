@@ -8,19 +8,29 @@ export const MONTH_NAMES = [
 
 interface MonthRowProps {
   monthNumber: number;
-  model?: MonthOfOperation;
+  model: MonthOfOperation;
   today: Temporal.PlainDate;
 }
 
-/** A single table row backed by MonthOfOperation (or an uncalculated month). */
+export function UncalculatedMonthRow({ monthNumber }: { monthNumber: number }) {
+  return (
+    <tr>
+      <th scope="row" className="fw-normal">{MONTH_NAMES[monthNumber - 1]}</th>
+      <td className="text-center"></td>
+      <td className="text-center"></td>
+    </tr>
+  );
+}
+
+/** A single table row backed by MonthOfOperation. */
 export function MonthRow({ monthNumber, model, today }: MonthRowProps) {
-  const hours = model?.workingHours ?? 0;
-  const completed = model?.completed(today) ?? false;
+  const hours = model.workingHours;
+  const completed = model.completed(today);
   return (
     <tr>
       <th scope="row" className="fw-normal">{MONTH_NAMES[monthNumber - 1]}</th>
       <td className="text-center">
-        {completed && model ? (
+        {completed ? (
           <details className="month-calendar">
             <summary aria-label={`Календар: ${MONTH_NAMES[monthNumber - 1]} ${model.year}, годин: ${hours}`}>
               {hours === 0 ? '—' : hours}
@@ -41,7 +51,7 @@ export function MonthRow({ monthNumber, model, today }: MonthRowProps) {
         ) : null}
       </td>
       <td className="text-center">
-        {completed ? (hours === 0 ? '—' : model!.totalSinceCommissioning) : null}
+        {completed ? (hours === 0 ? '—' : model.totalSinceCommissioning) : null}
       </td>
     </tr>
   );

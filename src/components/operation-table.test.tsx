@@ -2,14 +2,14 @@ import { describe, expect, test } from '@jest/globals';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Temporal } from '@js-temporal/polyfill';
 import { MonthOfOperation, YearOfOperation } from '../models';
-import { MonthRow } from './MonthRow';
+import { MonthRow, UncalculatedMonthRow } from './MonthRow';
 import { YearTable } from './YearTable';
 
 const date = (value: string) => Temporal.PlainDate.from(value);
 
 describe('operation table', () => {
   test('leaves uncalculated months empty but preserves zero-hour completed months', () => {
-    expect(renderToStaticMarkup(<MonthRow monthNumber={2} today={date('2024-03-01')} />)).toContain('<td class="text-center"></td>');
+    expect(renderToStaticMarkup(<UncalculatedMonthRow monthNumber={2} />)).toContain('<td class="text-center"></td>');
     expect(renderToStaticMarkup(<MonthRow monthNumber={1} model={new MonthOfOperation(2024, 1, [])} today={date('2024-03-01')} />)).toContain('—');
   });
 
