@@ -59,7 +59,7 @@ export function App() {
         <div className="col-12 col-md-5">
           <label className="form-label" htmlFor="commissioningDate" title="Наприклад, дата накладної вимоги. Робочі дні починаються після цієї дати.">Дата закріплення виробу під час експлуатації</label>
           <input className="form-control" type="date" id="commissioningDate"
-                 value={commissioningDate} onChange={e => setCommissioningDate(e.target.value)} required />
+                 min="2014-01-01" value={commissioningDate} onChange={e => setCommissioningDate(e.target.value)} required />
         </div>
         <div className="col-12 col-md-4">
           <label className="form-label" htmlFor="today">Дата розрахунку</label>
