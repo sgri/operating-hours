@@ -17,6 +17,7 @@ function localToday(): string {
 export function App() {
   const [commissioningDate, setCommissioningDate] = useState('');
   const [today, setToday] = useState(localToday);
+  const [previousOperatingHours, setPreviousOperatingHours] = useState('0');
   const [years, setYears] = useState<YearOfOperation[]>([]);
   const [calculationDate, setCalculationDate] = useState<Temporal.PlainDate | null>(null);
   const [loading, setLoading] = useState(false);
@@ -36,13 +37,17 @@ export function App() {
       timer.current = null;
       try {
         if (!commissioningDate || !today) throw new Error('Вкажіть обидві дати.');
+        const hours = Number(previousOperatingHours);
+        if (!previousOperatingHours || !Number.isFinite(hours) || hours < 0) {
+          throw new Error('Напрацювання повинно бути невід’ємним числом.');
+        }
         const commissioning = Temporal.PlainDate.from(commissioningDate);
         const endDate = Temporal.PlainDate.from(today);
         if (Temporal.PlainDate.compare(commissioning, endDate) >= 0) {
           throw new Error('Дата початку розрахунків повинна бути ранішою за дату розрахунку.');
         }
         // Required entry point: use the existing YearOfOperation.calculate().
-        setYears(YearOfOperation.calculate(new OperatingHoursCalculationParams(commissioning, endDate)));
+        setYears(YearOfOperation.calculate(new OperatingHoursCalculationParams(commissioning, endDate, hours)));
         setCalculationDate(endDate);
       } catch (cause) {
         setError(cause instanceof Error ? cause.message : 'Помилка розрахунку.');
@@ -56,15 +61,20 @@ export function App() {
     <main className={`container-fluid py-4 ${loading ? 'is-loading' : ''}`} aria-busy={loading}>
       <h1 className="h3 mb-4">Розрахунок напрацювання обладнання</h1>
       <form onSubmit={calculate} className="row g-3 align-items-end mb-4">
-        <div className="col-12 col-md-5">
+        <div className="col-12 col-md-3">
           <label className="form-label" htmlFor="commissioningDate" title="Якщо припадає на вихідний або робочий день, то розразунок починається з наступного робочого дня">Дата початку розрахунків</label>
           <input className="form-control" type="date" id="commissioningDate"
                  min="2014-01-01" value={commissioningDate} onChange={e => setCommissioningDate(e.target.value)} required />
         </div>
-        <div className="col-12 col-md-4">
+        <div className="col-12 col-md-3">
           <label className="form-label" htmlFor="today">Дата розрахунку</label>
           <input className="form-control" type="date" id="today"
                  value={today} onChange={e => setToday(e.target.value)} required />
+        </div>
+        <div className="col-12 col-md-3">
+          <label className="form-label" htmlFor="previousOperatingHours">Напрацювання на дату розрахунку, годин</label>
+          <input className="form-control" type="number" id="previousOperatingHours" min="0" step="any"
+                 value={previousOperatingHours} onChange={e => setPreviousOperatingHours(e.target.value)} required />
         </div>
         <div className="col-12 col-md-3">
           <button className="btn btn-primary w-100" disabled={loading} type="submit">

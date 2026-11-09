@@ -64,7 +64,10 @@ export class WarWorkingDayStrategy implements WorkingDayStrategy {
 }
 
 export class OperatingHoursCalculationParams {
-    constructor(readonly commissioningDate: PlainDate, readonly today: PlainDate) {
+    constructor(readonly commissioningDate: PlainDate, readonly today: PlainDate, readonly previousOperatingHours: number = 0) {
+        if (!Number.isFinite(previousOperatingHours) || previousOperatingHours < 0) {
+            throw new RangeError('Previous operating hours must be a non-negative finite number');
+        }
     }
 }
 
@@ -108,7 +111,7 @@ export class MonthOfOperation {
         return this.workingDays * 8;
     }
 
-    static calculate({commissioningDate, today}: OperatingHoursCalculationParams): MonthOfOperation[] {
+    static calculate({commissioningDate, today, previousOperatingHours}: OperatingHoursCalculationParams): MonthOfOperation[] {
         if (PlainDate.compare(commissioningDate, today) >= 0) {
             throw new RangeError('Commissioning date must be before today');
         }
@@ -116,7 +119,7 @@ export class MonthOfOperation {
         const preWar = new PreWarWorkingDayStrategy();
         const war = new WarWorkingDayStrategy();
         const cutoff = PlainDate.from('2022-02-24');
-        let totalSinceCommissioning:number = 0;
+        let totalSinceCommissioning:number = previousOperatingHours;
         for (let startOfMonth = commissioningDate.with({day: 1}).with({month : 1});
              PlainDate.compare(startOfMonth.add({months: 1}).subtract({days: 1}), today) <= 0;
              startOfMonth = startOfMonth.add({months: 1})) {

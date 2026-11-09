@@ -64,6 +64,23 @@ describe('MonthOfOperation model', () => {
         expect(months[12].totalSinceCommissioning).toBe(232);
     });
 
+    test('includes previous operating hours in cumulative totals across years', () => {
+        const months = MonthOfOperation.calculate(new OperatingHoursCalculationParams(
+            Temporal.PlainDate.from('2023-12-29'), Temporal.PlainDate.from('2024-01-31'), 100.5,
+        ));
+
+        expect(months[0].totalSinceCommissioning).toBe(100.5);
+        expect(months[11].totalSinceCommissioning).toBe(116.5);
+        expect(months[12].workingHours).toBe(216);
+        expect(months[12].totalSinceCommissioning).toBe(332.5);
+    });
+
+    test.each([-1, NaN, Infinity, -Infinity])('rejects invalid previous operating hours %s', hours => {
+        expect(() => new OperatingHoursCalculationParams(
+            Temporal.PlainDate.from('2024-01-01'), Temporal.PlainDate.from('2024-02-01'), hours,
+        )).toThrow(RangeError);
+    });
+
     test.each(['2024-02-01', '2024-02-29'])('marks the commissioning boundary on %s', date => {
         const [january, month] = MonthOfOperation.calculate(new OperatingHoursCalculationParams(
             Temporal.PlainDate.from(date), Temporal.PlainDate.from('2024-03-01'),
