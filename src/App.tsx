@@ -62,12 +62,12 @@ export function App() {
       <h1 className="h3 mb-4">Розрахунок напрацювання обладнання</h1>
       <form onSubmit={calculate} className="row g-3 align-items-end mb-4">
         <div className="col-12 col-md-3">
-          <label className="form-label" htmlFor="commissioningDate" title="Якщо припадає на вихідний або свято, то розразунок починається з наступного робочого дня">Дата початку розрахунків</label>
+          <label className="form-label" htmlFor="commissioningDate" title="Якщо припадає на вихідний або свято, то розрахунок починається з наступного робочого дня">Дата початку розрахунку</label>
           <input className="form-control" type="date" id="commissioningDate"
                  min="2014-01-01" value={commissioningDate} onChange={e => setCommissioningDate(e.target.value)} required />
         </div>
         <div className="col-12 col-md-3">
-          <label className="form-label" htmlFor="today">Дата розрахунку</label>
+          <label className="form-label" htmlFor="today">Дата кінця розрахунку</label>
           <input className="form-control" type="date" id="today"
                  value={today} onChange={e => setToday(e.target.value)} required />
         </div>
