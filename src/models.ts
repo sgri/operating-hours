@@ -19,7 +19,6 @@ export class DayInfo {
         readonly holidayInfo: HolidayInfo | null,
         readonly becauseWeekend: boolean,
         readonly outOfRange: boolean,
-        readonly isCommissioningDate: boolean = false,
     ) {
     }
 
@@ -129,8 +128,7 @@ export class MonthOfOperation {
                     day,
                     strategy.getHoliday(day),
                     strategy.isWeekend(day),
-                    PlainDate.compare(day, commissioningDate) <= 0,
-                    day.equals(commissioningDate),
+                    PlainDate.compare(day, commissioningDate) < 0,
                 ));
             }
             const m = new MonthOfOperation(startOfMonth.year, startOfMonth.month, days);

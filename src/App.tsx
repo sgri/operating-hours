@@ -39,7 +39,7 @@ export function App() {
         const commissioning = Temporal.PlainDate.from(commissioningDate);
         const endDate = Temporal.PlainDate.from(today);
         if (Temporal.PlainDate.compare(commissioning, endDate) >= 0) {
-          throw new Error('Дата введення в експлуатацію повинна бути ранішою за дату розрахунку.');
+          throw new Error('Дата початку розрахунків повинна бути ранішою за дату розрахунку.');
         }
         // Required entry point: use the existing YearOfOperation.calculate().
         setYears(YearOfOperation.calculate(new OperatingHoursCalculationParams(commissioning, endDate)));
@@ -57,7 +57,7 @@ export function App() {
       <h1 className="h3 mb-4">Розрахунок напрацювання обладнання</h1>
       <form onSubmit={calculate} className="row g-3 align-items-end mb-4">
         <div className="col-12 col-md-5">
-          <label className="form-label" htmlFor="commissioningDate" title="Наприклад, дата накладної вимоги. Робочі дні починаються після цієї дати.">Дата закріплення виробу під час експлуатації</label>
+          <label className="form-label" htmlFor="commissioningDate" title="Якщо припадає на вихідний або робочий день, то розразунок починається з наступного робочого дня">Дата початку розрахунків</label>
           <input className="form-control" type="date" id="commissioningDate"
                  min="2014-01-01" value={commissioningDate} onChange={e => setCommissioningDate(e.target.value)} required />
         </div>

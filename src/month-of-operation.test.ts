@@ -7,6 +7,19 @@ const dayInfo = (date: string): DayInfo =>
 
 describe('MonthOfOperation model', () => {
     test.each([
+        ['2022-01-10', true, '2022-01-10'],
+        ['2022-01-15', false, '2022-01-17'],
+        ['2022-01-07', false, '2022-01-10'],
+    ])('starts on or after %s according to working-day rules', (start, working, firstWorking) => {
+        const [month] = MonthOfOperation.calculate(new OperatingHoursCalculationParams(
+            Temporal.PlainDate.from(start), Temporal.PlainDate.from('2022-02-01'),
+        ));
+        const startDay = month.days.find(day => day.date.toString() === start)!;
+        expect(startDay.outOfRange).toBe(false);
+        expect(startDay.isWorkingDay()).toBe(working);
+        expect(month.days.find(day => day.isWorkingDay())?.date.toString()).toBe(firstWorking);
+    });
+    test.each([
         ['2024-02-01', false],
         ['2024-02-29', false],
         ['2024-03-01', true],
@@ -28,17 +41,17 @@ describe('MonthOfOperation model', () => {
         });
     });
 
-    test('marks dates on or before commissioning as out of range', () => {
+    test('marks dates before the calculation start as out of range', () => {
         const months = MonthOfOperation.calculate(new OperatingHoursCalculationParams(
             Temporal.PlainDate.from('2022-02-21'), Temporal.PlainDate.from('2022-03-31'),
         ));
 
         expect(months[0].days.every(day => day.outOfRange)).toBe(true);
         expect(months[1].days.map(day => day.outOfRange)).toEqual([
-            ...Array(21).fill(true), ...Array(7).fill(false),
+            ...Array(20).fill(true), ...Array(8).fill(false),
         ]);
         expect(months[2].days.every(day => day.outOfRange === false)).toBe(true);
-        expect(months.map(month => month.totalSinceCommissioning)).toEqual([0, 48, 264]);
+        expect(months.map(month => month.totalSinceCommissioning)).toEqual([0, 56, 272]);
     });
 
     test('carries cumulative working hours across a year boundary', () => {
@@ -46,9 +59,9 @@ describe('MonthOfOperation model', () => {
             Temporal.PlainDate.from('2023-12-29'), Temporal.PlainDate.from('2024-01-31'),
         ));
 
-        expect(months[11].totalSinceCommissioning).toBe(8);
+        expect(months[11].totalSinceCommissioning).toBe(16);
         expect(months[12].workingHours).toBe(216);
-        expect(months[12].totalSinceCommissioning).toBe(224);
+        expect(months[12].totalSinceCommissioning).toBe(232);
     });
 
     test.each(['2024-02-01', '2024-02-29'])('marks the commissioning boundary on %s', date => {
@@ -57,7 +70,7 @@ describe('MonthOfOperation model', () => {
         ));
         expect(january.days.every(day => day.outOfRange)).toBe(true);
         expect(month.days.map(day => day.outOfRange)).toEqual(
-            month.days.map(day => day.date.day <= Temporal.PlainDate.from(date).day),
+            month.days.map(day => day.date.day < Temporal.PlainDate.from(date).day),
         );
     });
 

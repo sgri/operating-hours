@@ -12,11 +12,11 @@ describe('YearOfOperation.calculate', () => {
 
         expect(years.map(year => year.year)).toEqual([2023, 2024]);
         expect(years[0].months).toEqual(months.slice(0, 12));
-        expect(years[0].totalHours).toEqual(8);
-        expect(years[0].totalSinceCommissioning).toEqual(8);
+        expect(years[0].totalHours).toEqual(16);
+        expect(years[0].totalSinceCommissioning).toEqual(16);
         expect(years[1].months).toEqual(months.slice(12));
-        expect(years[1].months[0].totalSinceCommissioning).toBe(224);
-        expect(years[1].totalSinceCommissioning).toBe(224);
+        expect(years[1].months[0].totalSinceCommissioning).toBe(232);
+        expect(years[1].totalSinceCommissioning).toBe(232);
         expect(Object.isFrozen(years[0].months)).toBe(true);
     });
 

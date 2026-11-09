@@ -25,20 +25,21 @@ describe('operation table', () => {
     expect(html).toContain('<details class="month-calendar">');
     expect(html).toContain('Календар: Січень 2022');
     expect(html).toContain('<span aria-label="2022-01-07 неробочий день"');
-    expect(html).toContain('class="month-calendar-commissioning" aria-label="2022-01-10 неробочий день"');
-    expect((html.match(/class="month-calendar-commissioning"/g) || [])).toHaveLength(1);
+    expect(html).toContain('class="month-calendar-working" aria-label="2022-01-10 робочий день"');
+    expect(html).not.toContain('month-calendar-commissioning');
     expect(html).toContain('<span aria-label="2022-01-16 неробочий день"');
     expect(html).toContain('class="month-calendar-working" aria-label="2022-01-11 робочий день"');
     expect(html).toContain('class="month-calendar-working" aria-label="2022-01-31 робочий день"');
     expect((html.match(/aria-hidden="true"/g) || [])).toHaveLength(5);
   });
 
-  test('highlights a commissioning date on a weekend only in its own month', () => {
+  test('shows a weekend start date without special highlighting', () => {
     const months = MonthOfOperation.calculate(new OperatingHoursCalculationParams(date('2022-01-15'), date('2022-03-01')));
     const january = renderToStaticMarkup(<MonthRow monthNumber={1} model={months[0]} today={date('2022-03-01')} />);
     const february = renderToStaticMarkup(<MonthRow monthNumber={2} model={months[1]} today={date('2022-03-01')} />);
 
-    expect(january).toContain('class="month-calendar-commissioning" aria-label="2022-01-15 неробочий день"');
+    expect(january).toContain('aria-label="2022-01-15 неробочий день" title="Субота"');
+    expect(january).not.toContain('month-calendar-commissioning');
     expect(february).not.toContain('month-calendar-commissioning');
   });
 
