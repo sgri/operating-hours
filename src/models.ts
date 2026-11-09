@@ -64,6 +64,11 @@ export class WarWorkingDayStrategy implements WorkingDayStrategy {
     }
 }
 
+export class OperatingHoursCalculationParams {
+    constructor(readonly commissioningDate: PlainDate, readonly today: PlainDate) {
+    }
+}
+
 export class MonthOfOperation {
     readonly year: number;
     readonly month: number;
@@ -104,7 +109,7 @@ export class MonthOfOperation {
         return this.workingDays * 8;
     }
 
-    static calculate(commissioningDate: PlainDate, today: PlainDate): MonthOfOperation[] {
+    static calculate({commissioningDate, today}: OperatingHoursCalculationParams): MonthOfOperation[] {
         if (PlainDate.compare(commissioningDate, today) >= 0) {
             throw new RangeError('Commissioning date must be before today');
         }
@@ -153,8 +158,8 @@ export class YearOfOperation {
         Object.freeze(this);
     }
 
-    static calculate(commissioningDate: PlainDate, today: PlainDate): YearOfOperation[] {
-        const months = MonthOfOperation.calculate(commissioningDate, today);
+    static calculate(params: OperatingHoursCalculationParams): YearOfOperation[] {
+        const months = MonthOfOperation.calculate(params);
         const years: YearOfOperation[] = [];
         for (const month of months) {
             if (years.length === 0 || years[years.length - 1].year !== month.year) {

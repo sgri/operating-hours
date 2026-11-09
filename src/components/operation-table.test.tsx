@@ -1,7 +1,7 @@
 import { describe, expect, test } from '@jest/globals';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Temporal } from '@js-temporal/polyfill';
-import { DayInfo, MonthOfOperation, YearOfOperation } from '../models';
+import { DayInfo, MonthOfOperation, OperatingHoursCalculationParams, YearOfOperation } from '../models';
 import { MonthRow, UncalculatedMonthRow } from './MonthRow';
 import { YearTable } from './YearTable';
 
@@ -19,7 +19,7 @@ describe('operation table', () => {
   });
 
   test('renders a calendar highlighting working days for a completed month', () => {
-    const month = MonthOfOperation.calculate(date('2022-01-10'), date('2022-02-01'))[0];
+    const month = MonthOfOperation.calculate(new OperatingHoursCalculationParams(date('2022-01-10'), date('2022-02-01')))[0];
     const html = renderToStaticMarkup(<MonthRow monthNumber={1} model={month} today={date('2022-02-01')} />);
 
     expect(html).toContain('<details class="month-calendar">');
@@ -34,7 +34,7 @@ describe('operation table', () => {
   });
 
   test('highlights a commissioning date on a weekend only in its own month', () => {
-    const months = MonthOfOperation.calculate(date('2022-01-15'), date('2022-03-01'));
+    const months = MonthOfOperation.calculate(new OperatingHoursCalculationParams(date('2022-01-15'), date('2022-03-01')));
     const january = renderToStaticMarkup(<MonthRow monthNumber={1} model={months[0]} today={date('2022-03-01')} />);
     const february = renderToStaticMarkup(<MonthRow monthNumber={2} model={months[1]} today={date('2022-03-01')} />);
 
@@ -71,7 +71,7 @@ describe('operation table', () => {
     ['2024-12-31', false],
     ['2025-01-01', true],
   ])('shows yearly totals only after year end on %s', (today, completed) => {
-    const model = YearOfOperation.calculate(date('2024-01-01'), date(today))[0];
+    const model = YearOfOperation.calculate(new OperatingHoursCalculationParams(date('2024-01-01'), date(today)))[0];
     const html = renderToStaticMarkup(<YearTable model={model} today={date(today)}>{null}</YearTable>);
     const totals = html.split('<th scope="row">ВСЬОГО</th>')[1];
     if (completed) {

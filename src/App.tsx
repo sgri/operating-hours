@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Temporal } from '@js-temporal/polyfill';
-import { MonthOfOperation, YearOfOperation } from './models';
+import { MonthOfOperation, OperatingHoursCalculationParams, YearOfOperation } from './models';
 import { MonthRow, UncalculatedMonthRow } from './components/MonthRow';
 import { YearTable } from './components/YearTable';
 
@@ -42,7 +42,7 @@ export function App() {
           throw new Error('Дата введення в експлуатацію повинна бути ранішою за дату розрахунку.');
         }
         // Required entry point: use the existing YearOfOperation.calculate().
-        setYears(YearOfOperation.calculate(commissioning, endDate));
+        setYears(YearOfOperation.calculate(new OperatingHoursCalculationParams(commissioning, endDate)));
         setCalculationDate(endDate);
       } catch (cause) {
         setError(cause instanceof Error ? cause.message : 'Помилка розрахунку.');
