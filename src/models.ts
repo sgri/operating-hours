@@ -64,7 +64,7 @@ export class WarWorkingDayStrategy implements WorkingDayStrategy {
 }
 
 export class OperatingHoursCalculationParams {
-    constructor(readonly commissioningDate: PlainDate, readonly today: PlainDate, readonly previousOperatingHours: number = 0) {
+    constructor(readonly operationStartDate: PlainDate, readonly today: PlainDate, readonly previousOperatingHours: number = 0) {
         if (!Number.isFinite(previousOperatingHours) || previousOperatingHours < 0) {
             throw new RangeError('Previous operating hours must be a non-negative finite number');
         }
@@ -111,8 +111,8 @@ export class MonthOfOperation {
         return this.workingDays * 8;
     }
 
-    static calculate({commissioningDate, today, previousOperatingHours}: OperatingHoursCalculationParams): MonthOfOperation[] {
-        if (PlainDate.compare(commissioningDate, today) >= 0) {
+    static calculate({operationStartDate, today, previousOperatingHours}: OperatingHoursCalculationParams): MonthOfOperation[] {
+        if (PlainDate.compare(operationStartDate, today) >= 0) {
             throw new RangeError('Commissioning date must be before today');
         }
         const months: MonthOfOperation[] = [];
@@ -120,7 +120,7 @@ export class MonthOfOperation {
         const war = new WarWorkingDayStrategy();
         const cutoff = PlainDate.from('2022-02-24');
         let totalSinceCommissioning:number = previousOperatingHours;
-        for (let startOfMonth = commissioningDate.with({day: 1}).with({month : 1});
+        for (let startOfMonth = operationStartDate.with({day: 1}).with({month : 1});
              PlainDate.compare(startOfMonth.add({months: 1}).subtract({days: 1}), today) <= 0;
              startOfMonth = startOfMonth.add({months: 1})) {
             const days: DayInfo[] = [];
@@ -131,7 +131,7 @@ export class MonthOfOperation {
                     day,
                     strategy.getHoliday(day),
                     strategy.isWeekend(day),
-                    PlainDate.compare(day, commissioningDate) < 0,
+                    PlainDate.compare(day, operationStartDate) < 0,
                 ));
             }
             const m = new MonthOfOperation(startOfMonth.year, startOfMonth.month, days);

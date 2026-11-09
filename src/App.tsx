@@ -15,7 +15,7 @@ function localToday(): string {
 }
 
 export function App() {
-  const [commissioningDate, setCommissioningDate] = useState('');
+  const [operationStartDate, setOperationStartDate] = useState('');
   const [today, setToday] = useState(localToday);
   const [previousOperatingHours, setPreviousOperatingHours] = useState('0');
   const [years, setYears] = useState<YearOfOperation[]>([]);
@@ -36,12 +36,12 @@ export function App() {
     timer.current = setTimeout(() => {
       timer.current = null;
       try {
-        if (!commissioningDate || !today) throw new Error('Вкажіть обидві дати.');
+        if (!operationStartDate || !today) throw new Error('Вкажіть обидві дати.');
         const hours = Number(previousOperatingHours);
         if (!previousOperatingHours || !Number.isFinite(hours) || hours < 0) {
           throw new Error('Напрацювання повинно бути невід’ємним числом.');
         }
-        const commissioning = Temporal.PlainDate.from(commissioningDate);
+        const commissioning = Temporal.PlainDate.from(operationStartDate);
         const endDate = Temporal.PlainDate.from(today);
         if (Temporal.PlainDate.compare(commissioning, endDate) >= 0) {
           throw new Error('Дата початку розрахунків повинна бути ранішою за дату розрахунку.');
@@ -62,12 +62,12 @@ export function App() {
       <h1 className="h3 mb-4">Розрахунок напрацювання обладнання</h1>
       <form onSubmit={calculate} className="row g-3 align-items-end mb-4">
         <div className="col-12 col-md-3">
-          <label className="form-label" htmlFor="commissioningDate" title="Якщо припадає на вихідний або свято, то розрахунок починається з наступного робочого дня">Дата початку розрахунку</label>
-          <input className="form-control" type="date" id="commissioningDate"
-                 min="2014-01-01" value={commissioningDate} onChange={e => setCommissioningDate(e.target.value)} required />
+          <label className="form-label" htmlFor="operationStartDate" title="Якщо припадає на вихідний або свято, то розрахунок починається з наступного робочого дня">Дата початку розрахунку (включно)</label>
+          <input className="form-control" type="date" id="operationStartDate"
+                 min="2014-01-01" value={operationStartDate} onChange={e => setOperationStartDate(e.target.value)} required />
         </div>
         <div className="col-12 col-md-3">
-          <label className="form-label" htmlFor="today">Дата кінця розрахунку</label>
+          <label className="form-label" htmlFor="today">Дата кінця розрахунку (не включно)</label>
           <input className="form-control" type="date" id="today"
                  value={today} onChange={e => setToday(e.target.value)} required />
         </div>
