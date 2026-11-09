@@ -20,3 +20,34 @@ body { background: #f7f8fa; }
   form, h1, .alert { display: none !important; }
   section { break-inside: avoid; }
 }
+
+/* Keep all three table columns visible on narrow screens. */
+@media (max-width: 767.98px) {
+  .operation-table {
+    min-width: 0;
+    width: 100%;
+    table-layout: fixed;
+    font-size: 0.8125rem;
+  }
+
+  .operation-table th,
+  .operation-table td {
+    padding: 0.35rem 0.25rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .operation-table col:nth-child(1) { width: 28%; }
+  .operation-table col:nth-child(2) { width: 27%; }
+  .operation-table col:nth-child(3) { width: 45%; }
+
+  .month-calendar-grid {
+    min-width: 0;
+    gap: 0.1rem;
+    font-size: 0.7rem;
+  }
+  .month-calendar-grid > * {
+    min-width: 0;
+    text-align: center;
+  }
+}

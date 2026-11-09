@@ -21,6 +21,7 @@ export function YearTable({ model, children, today }: YearTableProps) {
     <section className="mb-4" aria-label={`Рік ${model.year}`}>
       <div className="table-responsive">
         <table className="table table-bordered table-sm align-middle operation-table mb-0">
+          <colgroup><col /><col /><col /></colgroup>
           <thead className="table-light">
             <tr>
               <th colSpan={3}><h2 className="h5 text-center mb-2">Рік {model.year}</h2></th>
