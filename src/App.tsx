@@ -57,7 +57,7 @@ export function App() {
       <h1 className="h3 mb-4">Розрахунок напрацювання обладнання</h1>
       <form onSubmit={calculate} className="row g-3 align-items-end mb-4">
         <div className="col-12 col-md-5">
-          <label className="form-label" htmlFor="commissioningDate" title="Дата документа про закріплення майна за особою. Це може бути дата накладної вимоги. Робочі дні починаються після цієї дати.">Дата введення в експлуатацію</label>
+          <label className="form-label" htmlFor="commissioningDate" title="Наприклад, дата накладної вимоги. Робочі дні починаються після цієї дати.">Дата закріплення виробу під час експлуатації</label>
           <input className="form-control" type="date" id="commissioningDate"
                  value={commissioningDate} onChange={e => setCommissioningDate(e.target.value)} required />
         </div>
