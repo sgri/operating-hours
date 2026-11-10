@@ -7,6 +7,7 @@ const outputPath = path.join(projectDir, 'dist', 'operating-hours.html');
 const cssPath = path.join(projectDir, 'dist', 'all.css');
 const jsPath = path.join(projectDir, 'dist', 'all.js');
 
+const { version } = require(path.join(projectDir, 'package.json'));
 const template = fs.readFileSync(templatePath, 'utf8');
 const css = fs.readFileSync(cssPath, 'utf8');
 const js = fs.readFileSync(jsPath, 'utf8');
@@ -21,6 +22,7 @@ if (!cssLink.test(template) || !jsTag.test(template)) {
   throw new Error('Expected dist/all.css and dist/all.js references in index.template.html');
 }
 const html = template
+  .replace('__APPLICATION_VERSION__', () => version)
   .replace(cssLink, () => `<style>\n${escapedCss}\n</style>`)
   .replace(jsTag, () => `<script>\n${escapedJs}\n</script>`);
 
