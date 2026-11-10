@@ -5,8 +5,8 @@
   "scripts": {
     "clean": "node -e \"require('fs').rmSync('dist', {recursive:true, force:true})\"",
     "compile": "tsc",
-    "test": "npm run compile && jest",
-    "build": "npm run test && esbuild src/index.tsx --bundle --platform=browser --format=iife --target=es2020 --outfile=dist/all.js --minify --loader:.css=css && node scripts/inline-assets.cjs"
+    "build": "npm run compile && esbuild src/index.tsx --bundle --platform=browser --format=iife --target=es2020 --outfile=dist/all.js --minify --loader:.css=css && node scripts/inline-assets.cjs",
+    "test": "npm run build && jest"
   },
   "jest": {
     "roots": [

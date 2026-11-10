@@ -64,7 +64,7 @@ export function App() {
 
   return (
     <main className={`container-fluid py-4 ${loading ? 'is-loading' : ''}`} aria-busy={loading}>
-      <h1 className="h3 mb-4">Розрахунок Напрацьовано обладнання <small className="text-muted">{document.querySelector<HTMLMetaElement>('meta[name="application-version"]')?.content}</small></h1>
+      <h1 className="h3 mb-4">Розрахунок напрацювання обладнання <small className="text-muted">{document.querySelector<HTMLMetaElement>('meta[name="application-version"]')?.content}</small></h1>
       <form onSubmit={calculate} className="row g-3 align-items-end mb-4">
         <div className="col-12 col-md-3">
           <label className="form-label" htmlFor="operationStartDate" title="Якщо припадає на вихідний або свято, то розрахунок починається з наступного робочого дня">Дата початку розрахунку (включно)</label>
@@ -76,16 +76,18 @@ export function App() {
           <input className="form-control" type="date" id="today"
                  value={today} onChange={e => setToday(e.target.value)} required />
         </div>
+        <div className="w-100" />
         <div className="col-12 col-md-3">
-          <label className="form-label" htmlFor="previousYearOperatingHours">Напрацьовано за {operationStartDate ? operationStartDate.slice(0, 4) : 'рік'} до дати початку розрахунку, годин</label>
-          <input className="form-control" type="number" id="previousYearOperatingHours" min="0" max={previousOperatingHours} step="1"
-                 value={previousYearOperatingHours} onChange={e => setPreviousYearOperatingHours(e.target.value)} required />
-        </div>
-        <div className="col-12 col-md-3">
-          <label className="form-label" htmlFor="previousOperatingHours">Напрацьовано з моменту введення виробу в екплуатацію до дати початку розрахунку, годин</label>
+          <label className="form-label" htmlFor="previousOperatingHours" title="Використовується для врахування раніше заповнених годин в формулярі при розрахунку">Напрацьовано з моменту введення виробу в екплуатацію до дати початку розрахунку, годин</label>
           <input className="form-control" type="number" id="previousOperatingHours" min="0" step="any"
                  value={previousOperatingHours} onChange={e => setPreviousOperatingHours(e.target.value)} required />
         </div>
+        <div className="col-12 col-md-3">
+          <label className="form-label" htmlFor="previousYearOperatingHours" title="Використовується для врахування раніше заповнених годин в формулярі при розрахунку">З них напрацьовано за {operationStartDate ? operationStartDate.slice(0, 4) : ''} рік до дати початку розрахунку, годин</label>
+          <input className="form-control" type="number" id="previousYearOperatingHours" min="0" max={previousOperatingHours} step="1"
+                 value={previousYearOperatingHours} onChange={e => setPreviousYearOperatingHours(e.target.value)} required />
+        </div>
+        <div className="w-100" />
         <div className="col-12 col-md-3">
           <button className="btn btn-primary w-100" disabled={loading} type="submit">
             {loading ? 'Розрахунок…' : 'Розрахувати'}
