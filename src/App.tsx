@@ -77,7 +77,7 @@ export function App() {
                  value={today} onChange={e => setToday(e.target.value)} required />
         </div>
         <div className="col-12 col-md-3">
-          <label className="form-label" htmlFor="previousYearOperatingHours">Напрацювання за {operationStartDate ? operationStartDate.slice(0, 4) : 'рік'} до дати початку розрахунку</label>
+          <label className="form-label" htmlFor="previousYearOperatingHours">Напрацювання за {operationStartDate ? operationStartDate.slice(0, 4) : 'рік'} до дати початку розрахунку, годин</label>
           <input className="form-control" type="number" id="previousYearOperatingHours" min="0" max={previousOperatingHours} step="1"
                  value={previousYearOperatingHours} onChange={e => setPreviousYearOperatingHours(e.target.value)} required />
         </div>
