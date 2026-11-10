@@ -40,11 +40,11 @@ export function App() {
         if (!operationStartDate || !today) throw new Error('Вкажіть обидві дати.');
         const hours = Number(previousOperatingHours);
         if (!previousOperatingHours || !Number.isFinite(hours) || hours < 0) {
-          throw new Error('Напрацювання повинно бути невід’ємним числом.');
+          throw new Error('Напрацьовано повинно бути невід’ємним числом.');
         }
         const yearHours = Number(previousYearOperatingHours);
         if (!previousYearOperatingHours || !Number.isInteger(yearHours) || yearHours < 0 || yearHours > hours) {
-          throw new Error('Напрацювання за рік повинно бути невід’ємним цілим числом і не перевищувати загальне попереднє напрацювання.');
+          throw new Error('Напрацьовано за рік повинно бути невід’ємним цілим числом і не перевищувати загальне попереднє Напрацьовано.');
         }
         const commissioning = Temporal.PlainDate.from(operationStartDate);
         const endDate = Temporal.PlainDate.from(today);
@@ -64,7 +64,7 @@ export function App() {
 
   return (
     <main className={`container-fluid py-4 ${loading ? 'is-loading' : ''}`} aria-busy={loading}>
-      <h1 className="h3 mb-4">Розрахунок напрацювання обладнання <small className="text-muted">{document.querySelector<HTMLMetaElement>('meta[name="application-version"]')?.content}</small></h1>
+      <h1 className="h3 mb-4">Розрахунок Напрацьовано обладнання <small className="text-muted">{document.querySelector<HTMLMetaElement>('meta[name="application-version"]')?.content}</small></h1>
       <form onSubmit={calculate} className="row g-3 align-items-end mb-4">
         <div className="col-12 col-md-3">
           <label className="form-label" htmlFor="operationStartDate" title="Якщо припадає на вихідний або свято, то розрахунок починається з наступного робочого дня">Дата початку розрахунку (включно)</label>
@@ -77,12 +77,12 @@ export function App() {
                  value={today} onChange={e => setToday(e.target.value)} required />
         </div>
         <div className="col-12 col-md-3">
-          <label className="form-label" htmlFor="previousYearOperatingHours">Напрацювання за {operationStartDate ? operationStartDate.slice(0, 4) : 'рік'} до дати початку розрахунку, годин</label>
+          <label className="form-label" htmlFor="previousYearOperatingHours">Напрацьовано за {operationStartDate ? operationStartDate.slice(0, 4) : 'рік'} до дати початку розрахунку, годин</label>
           <input className="form-control" type="number" id="previousYearOperatingHours" min="0" max={previousOperatingHours} step="1"
                  value={previousYearOperatingHours} onChange={e => setPreviousYearOperatingHours(e.target.value)} required />
         </div>
         <div className="col-12 col-md-3">
-          <label className="form-label" htmlFor="previousOperatingHours">Напрацювання з моменту введення виробу в екплуатацію до дати початку розрахунку, годин</label>
+          <label className="form-label" htmlFor="previousOperatingHours">Напрацьовано з моменту введення виробу в екплуатацію до дати початку розрахунку, годин</label>
           <input className="form-control" type="number" id="previousOperatingHours" min="0" step="any"
                  value={previousOperatingHours} onChange={e => setPreviousOperatingHours(e.target.value)} required />
         </div>
