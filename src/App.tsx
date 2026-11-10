@@ -18,6 +18,7 @@ export function App() {
   const [operationStartDate, setOperationStartDate] = useState('');
   const [today, setToday] = useState(localToday);
   const [previousOperatingHours, setPreviousOperatingHours] = useState('0');
+  const [previousYearOperatingHours, setPreviousYearOperatingHours] = useState('0');
   const [years, setYears] = useState<YearOfOperation[]>([]);
   const [calculationDate, setCalculationDate] = useState<Temporal.PlainDate | null>(null);
   const [loading, setLoading] = useState(false);
@@ -41,13 +42,17 @@ export function App() {
         if (!previousOperatingHours || !Number.isFinite(hours) || hours < 0) {
           throw new Error('Напрацювання повинно бути невід’ємним числом.');
         }
+        const yearHours = Number(previousYearOperatingHours);
+        if (!previousYearOperatingHours || !Number.isInteger(yearHours) || yearHours < 0 || yearHours > hours) {
+          throw new Error('Напрацювання за рік повинно бути невід’ємним цілим числом і не перевищувати загальне попереднє напрацювання.');
+        }
         const commissioning = Temporal.PlainDate.from(operationStartDate);
         const endDate = Temporal.PlainDate.from(today);
         if (Temporal.PlainDate.compare(commissioning, endDate) >= 0) {
           throw new Error('Дата початку розрахунків повинна бути ранішою за дату розрахунку.');
         }
         // Required entry point: use the existing YearOfOperation.calculate().
-        setYears(YearOfOperation.calculate(new OperatingHoursCalculationParams(commissioning, endDate, hours)));
+        setYears(YearOfOperation.calculate(new OperatingHoursCalculationParams(commissioning, endDate, hours, yearHours)));
         setCalculationDate(endDate);
       } catch (cause) {
         setError(cause instanceof Error ? cause.message : 'Помилка розрахунку.');
@@ -72,7 +77,12 @@ export function App() {
                  value={today} onChange={e => setToday(e.target.value)} required />
         </div>
         <div className="col-12 col-md-3">
-          <label className="form-label" htmlFor="previousOperatingHours">Напрацювання на дату розрахунку, годин</label>
+          <label className="form-label" htmlFor="previousYearOperatingHours">Напрацювання за {operationStartDate ? operationStartDate.slice(0, 4) : 'рік'} до дати початку розрахунку</label>
+          <input className="form-control" type="number" id="previousYearOperatingHours" min="0" max={previousOperatingHours} step="1"
+                 value={previousYearOperatingHours} onChange={e => setPreviousYearOperatingHours(e.target.value)} required />
+        </div>
+        <div className="col-12 col-md-3">
+          <label className="form-label" htmlFor="previousOperatingHours">Напрацювання з моменту введення виробу в екплуатацію до дати початку розрахунку, годин</label>
           <input className="form-control" type="number" id="previousOperatingHours" min="0" step="any"
                  value={previousOperatingHours} onChange={e => setPreviousOperatingHours(e.target.value)} required />
         </div>

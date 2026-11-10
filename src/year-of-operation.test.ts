@@ -3,6 +3,21 @@ import { Temporal } from '@js-temporal/polyfill';
 import { MonthOfOperation, OperatingHoursCalculationParams, YearOfOperation } from './models';
 
 describe('YearOfOperation.calculate', () => {
+    test('includes previous year hours only in the start year without double counting cumulative hours', () => {
+        const start = Temporal.PlainDate.from('2023-12-29');
+        const today = Temporal.PlainDate.from('2024-02-15');
+        const years = YearOfOperation.calculate(new OperatingHoursCalculationParams(start, today, 100, 40));
+
+        expect(years[0].totalHours).toBe(56);
+        expect(years[0].totalSinceCommissioning).toBe(116);
+        expect(years[1].totalHours).toBe(216);
+        expect(years[1].totalSinceCommissioning).toBe(332);
+    });
+
+    test.each([-1, 1.5, Infinity, NaN, 101])('rejects invalid previous year hours: %s', hours => {
+        const date = Temporal.PlainDate.from('2024-01-01');
+        expect(() => new OperatingHoursCalculationParams(date, date.add({days: 1}), 100, hours)).toThrow(RangeError);
+    });
     test('groups calculated months by year, including a partial final year', () => {
         const commissioning = Temporal.PlainDate.from('2023-12-29');
         const today = Temporal.PlainDate.from('2024-02-15');

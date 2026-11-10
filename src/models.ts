@@ -64,9 +64,13 @@ export class WarWorkingDayStrategy implements WorkingDayStrategy {
 }
 
 export class OperatingHoursCalculationParams {
-    constructor(readonly operationStartDate: PlainDate, readonly today: PlainDate, readonly previousOperatingHours: number = 0) {
+    constructor(readonly operationStartDate: PlainDate, readonly today: PlainDate, readonly previousOperatingHours: number = 0,
+                readonly previousYearOperatingHours: number = 0) {
         if (!Number.isFinite(previousOperatingHours) || previousOperatingHours < 0) {
             throw new RangeError('Previous operating hours must be a non-negative finite number');
+        }
+        if (!Number.isInteger(previousYearOperatingHours) || previousYearOperatingHours < 0 || previousYearOperatingHours > previousOperatingHours) {
+            throw new RangeError('Previous year operating hours must be a non-negative integer no greater than previous operating hours');
         }
     }
 }
@@ -146,7 +150,7 @@ export class YearOfOperation {
     readonly year: number;
     readonly months: readonly MonthOfOperation[];
 
-    constructor(year: number, months: readonly MonthOfOperation[]) {
+    constructor(year: number, months: readonly MonthOfOperation[], readonly previousYearOperatingHours: number = 0) {
         if (!Number.isInteger(year)) {
             throw new RangeError('Year must be an integer');
         }
@@ -164,14 +168,15 @@ export class YearOfOperation {
         const years: YearOfOperation[] = [];
         for (const month of months) {
             if (years.length === 0 || years[years.length - 1].year !== month.year) {
-                years.push(new YearOfOperation(month.year, months.filter(candidate => candidate.year === month.year)));
+                years.push(new YearOfOperation(month.year, months.filter(candidate => candidate.year === month.year),
+                    month.year === params.operationStartDate.year ? params.previousYearOperatingHours : 0));
             }
         }
         return years;
     }
 
     get totalHours(): number {
-        return this.months.reduce((total, month) => total + month.workingHours, 0);
+        return this.months.reduce((total, month) => total + month.workingHours, this.previousYearOperatingHours);
     }
 
     get totalSinceCommissioning(): number {
