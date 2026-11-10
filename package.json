@@ -1,6 +1,6 @@
 {
   "name": "operating-hours",
-  "version": "1.0.0",
+  "version": "1.0",
   "description": "",
   "scripts": {
     "clean": "node -e \"require('fs').rmSync('dist', {recursive:true, force:true})\"",

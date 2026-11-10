@@ -59,7 +59,7 @@ export function App() {
 
   return (
     <main className={`container-fluid py-4 ${loading ? 'is-loading' : ''}`} aria-busy={loading}>
-      <h1 className="h3 mb-4">Розрахунок напрацювання обладнання</h1>
+      <h1 className="h3 mb-4">Розрахунок напрацювання обладнання <small className="text-muted">{document.querySelector<HTMLMetaElement>('meta[name="application-version"]')?.content}</small></h1>
       <form onSubmit={calculate} className="row g-3 align-items-end mb-4">
         <div className="col-12 col-md-3">
           <label className="form-label" htmlFor="operationStartDate" title="Якщо припадає на вихідний або свято, то розрахунок починається з наступного робочого дня">Дата початку розрахунку (включно)</label>
