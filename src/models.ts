@@ -150,7 +150,7 @@ export class YearOfOperation {
     readonly year: number;
     readonly months: readonly MonthOfOperation[];
 
-    constructor(year: number, months: readonly MonthOfOperation[], readonly previousYearOperatingHours: number = 0) {
+    constructor(year: number, months: readonly MonthOfOperation[], readonly previousYearOperatingHours: number) {
         if (!Number.isInteger(year)) {
             throw new RangeError('Year must be an integer');
         }
