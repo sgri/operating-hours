@@ -78,8 +78,7 @@ export class OperatingHoursCalculationParams {
 export class MonthOfOperation {
     readonly year: number;
     readonly month: number;
-    readonly days:
-    readonly DayInfo[];
+    readonly days: readonly DayInfo[];
     readonly totalSinceCommissioning: number = 0;
 
     constructor(year: number, month: number, days: readonly DayInfo[]) {
