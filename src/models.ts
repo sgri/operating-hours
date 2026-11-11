@@ -19,11 +19,12 @@ export class DayInfo {
         readonly holidayInfo: HolidayInfo | null,
         readonly becauseWeekend: boolean,
         readonly outOfRange: boolean,
+        readonly invert: boolean = false,
     ) {
     }
 
     isWorkingDay(): boolean {
-        return this.holidayInfo === null && !this.becauseWeekend && !this.outOfRange;
+        return (this.holidayInfo === null && !this.becauseWeekend && !this.outOfRange) !== this.invert;
     }
 }
 
@@ -172,6 +173,31 @@ export class YearOfOperation {
             }
         }
         return years;
+    }
+
+    static toggleDay(years: readonly YearOfOperation[], date: PlainDate): YearOfOperation[] {
+        let adjustment = 0;
+        return years.map(year => {
+            let changed = false;
+            const months = year.months.map(month => {
+                if (month.year === date.year && month.month === date.month) {
+                    const days = month.days.map(day => {
+                        if (!day.date.equals(date)) return day;
+                        adjustment = day.isWorkingDay() ? -8 : 8;
+                        return new DayInfo(day.date, day.holidayInfo, day.becauseWeekend, day.outOfRange, !day.invert);
+                    });
+                    if (adjustment !== 0) {
+                        changed = true;
+                        return new MonthOfOperation(month.year, month.month, days)
+                            .withTotalSinceCommissioning(month.totalSinceCommissioning + adjustment);
+                    }
+                }
+                if (adjustment === 0) return month;
+                changed = true;
+                return month.withTotalSinceCommissioning(month.totalSinceCommissioning + adjustment);
+            });
+            return changed ? new YearOfOperation(year.year, months, year.previousYearOperatingHours) : year;
+        });
     }
 
     get totalHours(): number {

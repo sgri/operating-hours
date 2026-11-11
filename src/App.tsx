@@ -104,7 +104,8 @@ export function App() {
               {Array.from({ length: 12 }, (_, index) => {
                 const model = months.get(index + 1);
                 return model
-                  ? <MonthRow key={index + 1} model={model} today={calculationDate} />
+                  ? <MonthRow key={index + 1} model={model} today={calculationDate}
+                              onToggleDay={date => setYears(current => YearOfOperation.toggleDay(current, date))} />
                   : <UncalculatedMonthRow key={index + 1} monthNumber={index + 1} year={year.year} today={calculationDate} />;
               })}
             </YearTable>

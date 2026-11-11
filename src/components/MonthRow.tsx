@@ -30,6 +30,7 @@ function dayTooltip(day: DayInfo): string | undefined {
 interface MonthRowProps {
     model: MonthOfOperation;
     today: Temporal.PlainDate;
+    onToggleDay?: (date: Temporal.PlainDate) => void;
 }
 
 export function UncalculatedMonthRow({monthNumber, year, today}: { monthNumber: number; year: number; today: Temporal.PlainDate }) {
@@ -45,7 +46,7 @@ export function UncalculatedMonthRow({monthNumber, year, today}: { monthNumber: 
 }
 
 /** A single table row backed by MonthOfOperation. */
-export function MonthRow({model, today}: MonthRowProps) {
+export function MonthRow({model, today, onToggleDay}: MonthRowProps) {
     const hours = model.workingHours;
     const completed = model.completed(today);
     const workingDays = model.workingDays;
@@ -58,7 +59,7 @@ export function MonthRow({model, today}: MonthRowProps) {
                     <details className="month-calendar">
                         <summary aria-label={`Календар: ${MONTH_NAMES[model.month - 1]} ${model.year}, годин: ${hours}`}
                                  title={`${workingDays} ${dayForm === 'one' ? 'робочий день' : dayForm === 'few' ? 'робочі дні' : 'робочих днів'}`}>
-                            {hours}
+                            {hours === 0 ? '—' : hours}
                         </summary>
                         <div className="month-calendar-grid"
                              aria-label={`${MONTH_NAMES[model.month - 1]} ${model.year}`}>
@@ -67,19 +68,21 @@ export function MonthRow({model, today}: MonthRowProps) {
                                 <span key={`empty-${index}`} aria-hidden="true"/>
                             )}
                             {model.days.map(day => (
-                                <span key={day.date.toString()}
+                                <button type="button" key={day.date.toString()}
                                       className={day.isWorkingDay() ? 'month-calendar-working' : undefined}
                                       aria-label={`${day.date.toString()} ${day.isWorkingDay() ? 'робочий день' : 'неробочий день'}`}
+                                      aria-pressed={day.isWorkingDay()}
+                                      onClick={() => onToggleDay?.(day.date)}
                                       title={dayTooltip(day)}>
                   {day.date.day}
-                </span>
+                </button>
                             ))}
                         </div>
                     </details>
                 ) : completed ? (hours === 0 ? '—' : hours) : null}
             </td>
             <td className="text-center">
-                {completed ? (hours === 0 ? '—' : model.totalSinceCommissioning) : null}
+                {completed ? (model.totalSinceCommissioning === 0 ? '—' : model.totalSinceCommissioning) : null}
             </td>
         </tr>
     );

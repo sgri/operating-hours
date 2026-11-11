@@ -24,10 +24,10 @@ describe('operation table', () => {
 
     expect(html).toContain('<details class="month-calendar">');
     expect(html).toContain('Календар: Січень 2022');
-    expect(html).toContain('<span aria-label="2022-01-07 неробочий день"');
+    expect(html).toContain('<button type="button" aria-label="2022-01-07 неробочий день"');
     expect(html).toContain('class="month-calendar-working" aria-label="2022-01-10 робочий день"');
     expect(html).not.toContain('month-calendar-commissioning');
-    expect(html).toContain('<span aria-label="2022-01-16 неробочий день"');
+    expect(html).toContain('<button type="button" aria-label="2022-01-16 неробочий день"');
     expect(html).toContain('class="month-calendar-working" aria-label="2022-01-11 робочий день"');
     expect(html).toContain('class="month-calendar-working" aria-label="2022-01-31 робочий день"');
     expect((html.match(/aria-hidden="true"/g) || [])).toHaveLength(5);
@@ -38,7 +38,7 @@ describe('operation table', () => {
     const january = renderToStaticMarkup(<MonthRow model={months[0]} today={date('2022-03-01')} />);
     const february = renderToStaticMarkup(<MonthRow model={months[1]} today={date('2022-03-01')} />);
 
-    expect(january).toContain('aria-label="2022-01-15 неробочий день" title="Субота"');
+    expect(january).toContain('aria-label="2022-01-15 неробочий день" aria-pressed="false" title="Субота"');
     expect(january).not.toContain('month-calendar-commissioning');
     expect(february).not.toContain('month-calendar-commissioning');
     expect(february).toContain('<th scope="row" class="fw-normal">Лютий</th>');
@@ -57,17 +57,26 @@ describe('operation table', () => {
     ]);
     const html = renderToStaticMarkup(<MonthRow model={month} today={date('2022-02-01')} />);
 
-    expect(html).toContain('aria-label="2022-01-01 неробочий день" title="Субота, Новий рік"');
-    expect(html).toContain('aria-label="2022-01-02 неробочий день" title="Неділя"');
-    expect(html).toContain('aria-label="2022-01-03 неробочий день" title="Новий рік перенесено з 1 січня"');
-    expect(html).toContain('aria-label="2022-01-04 робочий день">');
-    expect(html).toContain('aria-label="2022-01-05 неробочий день">');
+    expect(html).toContain('aria-label="2022-01-01 неробочий день" aria-pressed="false" title="Субота, Новий рік"');
+    expect(html).toContain('aria-label="2022-01-02 неробочий день" aria-pressed="false" title="Неділя"');
+    expect(html).toContain('aria-label="2022-01-03 неробочий день" aria-pressed="false" title="Новий рік перенесено з 1 січня"');
+    expect(html).toContain('aria-label="2022-01-04 робочий день" aria-pressed="true">');
+    expect(html).toContain('aria-label="2022-01-05 неробочий день" aria-pressed="false">');
   });
 
   test('does not render a calendar for an incomplete month', () => {
     const month = new MonthOfOperation(2024, 2, []);
     const html = renderToStaticMarkup(<MonthRow model={month} today={date('2024-02-29')} />);
     expect(html).not.toContain('<details');
+  });
+
+  test('keeps a zero-hour calendar available and shows its cumulative total', () => {
+    const day = new DayInfo(date('2024-01-01'), null, false, false, true);
+    const month = new MonthOfOperation(2024, 1, [day]).withTotalSinceCommissioning(100);
+    const html = renderToStaticMarkup(<MonthRow model={month} today={date('2024-02-01')} />);
+    expect(html).toContain('<details class="month-calendar">');
+    expect(html).toContain('aria-label="2024-01-01 неробочий день" aria-pressed="false"');
+    expect(html).toContain('<td class="text-center">100</td>');
   });
 
   test.each([

@@ -1,7 +1,6 @@
 import { describe, expect, test } from '@jest/globals';
 import { Temporal } from '@js-temporal/polyfill';
-import { PreWarWorkingDayStrategy, WarWorkingDayStrategy, WorkingDayStrategy } from './models';
-
+import { DayInfo, OperatingHoursCalculationParams, PreWarWorkingDayStrategy, WarWorkingDayStrategy, WorkingDayStrategy, YearOfOperation } from './models';
 
 describe('PreWarWorkingDayStrategy', () => {
   const strategy: WorkingDayStrategy = new PreWarWorkingDayStrategy();
@@ -77,5 +76,27 @@ describe('WarWorkingDayStrategy', () => {
 
   test.each(['2022-02-23', '2022-02-20'])('rejects date %s before the cutoff', date => {
     expect(() => strategy.getHoliday(Temporal.PlainDate.from(date))).toThrow(RangeError);
+  });
+});
+
+describe('day overrides', () => {
+  test.each([[false, false], [true, false], [false, true]])('inverts and restores classification', (weekend, outOfRange) => {
+    const day = new DayInfo(Temporal.PlainDate.from('2022-01-02'), null, weekend, outOfRange);
+    const inverted = new DayInfo(day.date, day.holidayInfo, day.becauseWeekend, day.outOfRange, true);
+    expect(inverted.isWorkingDay()).toBe(!day.isWorkingDay());
+  });
+
+  test('updates later cumulative totals across years and restores them on a second toggle', () => {
+    const date = Temporal.PlainDate.from('2022-12-01');
+    const years = YearOfOperation.calculate(new OperatingHoursCalculationParams(date, Temporal.PlainDate.from('2024-01-01'), 100, 24));
+    const updated = YearOfOperation.toggleDay(years, date);
+    expect(updated[0].months[11].workingHours).toBe(years[0].months[11].workingHours - 8);
+    expect(updated[0].totalHours).toBe(years[0].totalHours - 8);
+    expect(updated[1].months[0].totalSinceCommissioning).toBe(years[1].months[0].totalSinceCommissioning - 8);
+    expect(updated[1].totalHours).toBe(years[1].totalHours);
+    expect(updated[1].totalSinceCommissioning).toBe(years[1].totalSinceCommissioning - 8);
+    const restored = YearOfOperation.toggleDay(updated, date);
+    expect(restored[1].totalSinceCommissioning).toBe(years[1].totalSinceCommissioning);
+    expect(years[0].months[11].days[0].isWorkingDay()).toBe(true);
   });
 });
