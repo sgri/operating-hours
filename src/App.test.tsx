@@ -13,6 +13,7 @@ describe('App', () => {
 
       expect(querySelector).toHaveBeenCalledWith('meta[name="application-version"]');
       expect(html).toContain('<small class="text-muted">v1.2.3</small>');
+      expect(html).toContain('Дата кінця розрахунку (включно)');
       expect(html.indexOf('id="today"')).toBeLessThan(html.indexOf('id="previousOperatingHours"'));
       expect(html.indexOf('id="previousOperatingHours"')).toBeLessThan(html.indexOf('id="previousYearOperatingHours"'));
       expect(html).toContain('Напрацьовано з моменту введення виробу в екплуатацію до дати початку розрахунку, годин');

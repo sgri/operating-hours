@@ -95,13 +95,12 @@ describe('operation table', () => {
     }
   });
 
-  test.each([
-    ['2024-02-28', false],
-    ['2024-02-29', false],
-    ['2024-03-01', true],
-  ])('shows a leap-year month only after it ends on %s', (today, completed) => {
-    const model = new MonthOfOperation(2024, 2, []);
-    const html = renderToStaticMarkup(<MonthRow model={model} today={date(today)} />);
-    expect(html.includes('—')).toBe(completed);
+  test('shows the partial month and disables days after the end date', () => {
+    const today = date('2024-02-15');
+    const model = MonthOfOperation.calculate(new OperatingHoursCalculationParams(date('2024-02-01'), today))[1];
+    const html = renderToStaticMarkup(<MonthRow model={model} today={today} />);
+    expect(html).toContain('Календар: Лютий 2024, годин: 104');
+    expect(html).toContain('aria-label="2024-02-15 робочий день" aria-pressed="true"');
+    expect(html).toContain('aria-label="2024-02-16 неробочий день" aria-pressed="false" disabled=""');
   });
 });

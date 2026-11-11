@@ -48,8 +48,8 @@ export function App() {
         }
         const commissioning = Temporal.PlainDate.from(operationStartDate);
         const endDate = Temporal.PlainDate.from(today);
-        if (Temporal.PlainDate.compare(commissioning, endDate) >= 0) {
-          throw new Error('Дата початку розрахунків повинна бути ранішою за дату розрахунку.');
+        if (Temporal.PlainDate.compare(commissioning, endDate) > 0) {
+          throw new Error('Дата початку розрахунків не може бути пізнішою за дату кінця розрахунку.');
         }
         // Required entry point: use the existing YearOfOperation.calculate().
         setYears(YearOfOperation.calculate(new OperatingHoursCalculationParams(commissioning, endDate, hours, yearHours)));
@@ -72,7 +72,7 @@ export function App() {
                  min="2014-01-01" value={operationStartDate} onChange={e => setOperationStartDate(e.target.value)} required />
         </div>
         <div className="col-12 col-md-3">
-          <label className="form-label" htmlFor="today">Дата кінця розрахунку (не включно)</label>
+          <label className="form-label" htmlFor="today">Дата кінця розрахунку (включно)</label>
           <input className="form-control" type="date" id="today"
                  value={today} onChange={e => setToday(e.target.value)} required />
         </div>

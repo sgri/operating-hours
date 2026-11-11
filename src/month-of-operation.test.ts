@@ -6,6 +6,16 @@ const dayInfo = (date: string): DayInfo =>
     new DayInfo(Temporal.PlainDate.from(date), null, false, false);
 
 describe('MonthOfOperation model', () => {
+    test('includes the end date but excludes later days in the final month', () => {
+        const months = MonthOfOperation.calculate(new OperatingHoursCalculationParams(
+            Temporal.PlainDate.from('2024-02-01'), Temporal.PlainDate.from('2024-02-15'), 10,
+        ));
+        const month = months[1];
+        expect(month.days[14].isWorkingDay()).toBe(true);
+        expect(month.days[15].outOfRange).toBe(true);
+        expect(month.workingHours).toBe(104);
+        expect(month.totalSinceCommissioning).toBe(114);
+    });
     test.each([
         ['2022-01-10', true, '2022-01-10'],
         ['2022-01-15', false, '2022-01-17'],
@@ -105,23 +115,30 @@ describe('MonthOfOperation model', () => {
         expect(months[2].days[7].holidayInfo).toBeNull();
     });
 
-    test('excludes incomplete months and includes completed months before commissioning', () => {
+    test('includes the final partial month and months before commissioning', () => {
         expect(MonthOfOperation.calculate(new OperatingHoursCalculationParams(
             Temporal.PlainDate.from('2024-02-01'), Temporal.PlainDate.from('2024-02-28'),
-        )).map(month => month.month)).toEqual([1]);
+        )).map(month => month.month)).toEqual([1, 2]);
         const months = MonthOfOperation.calculate(new OperatingHoursCalculationParams(
             Temporal.PlainDate.from('2024-02-29'), Temporal.PlainDate.from('2024-03-01'),
         ));
-        expect(months.map(month => month.month)).toEqual([1, 2]);
+        expect(months.map(month => month.month)).toEqual([1, 2, 3]);
         expect(months[1].days).toHaveLength(29);
         expect(months[1].days[0].date.toString()).toBe('2024-02-01');
         expect(months[1].days[28].date.toString()).toBe('2024-02-29');
     });
 
-    test.each(['2024-02-29', '2024-03-01'])('rejects commissioning date %s on or after today', date => {
+    test('includes a single-day range and respects non-working end dates', () => {
+        const working = Temporal.PlainDate.from('2024-02-29');
+        const weekend = Temporal.PlainDate.from('2024-03-03');
+        expect(MonthOfOperation.calculate(new OperatingHoursCalculationParams(working, working))[1].workingHours).toBe(8);
+        expect(MonthOfOperation.calculate(new OperatingHoursCalculationParams(weekend, weekend))[2].workingHours).toBe(0);
+    });
+
+    test.each(['2024-03-01'])('rejects commissioning date %s after today', date => {
         expect(() => MonthOfOperation.calculate(new OperatingHoursCalculationParams(
             Temporal.PlainDate.from(date), Temporal.PlainDate.from('2024-02-29'),
-        ))).toThrow('Commissioning date must be before today');
+        ))).toThrow('Commissioning date must be on or before today');
     });
 
     test('applies pre-war holidays and handles a year boundary', () => {

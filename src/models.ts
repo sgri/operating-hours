@@ -116,8 +116,8 @@ export class MonthOfOperation {
     }
 
     static calculate({operationStartDate, today, previousOperatingHours}: OperatingHoursCalculationParams): MonthOfOperation[] {
-        if (PlainDate.compare(operationStartDate, today) >= 0) {
-            throw new RangeError('Commissioning date must be before today');
+        if (PlainDate.compare(operationStartDate, today) > 0) {
+            throw new RangeError('Commissioning date must be on or before today');
         }
         const months: MonthOfOperation[] = [];
         const preWar = new PreWarWorkingDayStrategy();
@@ -125,7 +125,7 @@ export class MonthOfOperation {
         const cutoff = PlainDate.from('2022-02-24');
         let totalSinceCommissioning:number = previousOperatingHours;
         for (let startOfMonth = operationStartDate.with({day: 1}).with({month : 1});
-             PlainDate.compare(startOfMonth.add({months: 1}).subtract({days: 1}), today) <= 0;
+             PlainDate.compare(startOfMonth, today) <= 0;
              startOfMonth = startOfMonth.add({months: 1})) {
             const days: DayInfo[] = [];
             const endOfMonth = startOfMonth.add({months: 1});
@@ -135,7 +135,7 @@ export class MonthOfOperation {
                     day,
                     strategy.getHoliday(day),
                     strategy.isWeekend(day),
-                    PlainDate.compare(day, operationStartDate) < 0,
+                    PlainDate.compare(day, operationStartDate) < 0 || PlainDate.compare(day, today) > 0,
                 ));
             }
             const m = new MonthOfOperation(startOfMonth.year, startOfMonth.month, days);

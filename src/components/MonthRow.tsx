@@ -48,14 +48,13 @@ export function UncalculatedMonthRow({monthNumber, year, today}: { monthNumber: 
 /** A single table row backed by MonthOfOperation. */
 export function MonthRow({model, today, onToggleDay}: MonthRowProps) {
     const hours = model.workingHours;
-    const completed = model.completed(today);
     const workingDays = model.workingDays;
     const dayForm = new Intl.PluralRules('uk').select(workingDays);
     return (
         <tr>
             <th scope="row" className="fw-normal">{MONTH_NAMES[model.month - 1]}</th>
             <td className="text-center">
-                {completed && hours > 0 ? (
+                {hours > 0 ? (
                     <details className="month-calendar">
                         <summary aria-label={`Календар: ${MONTH_NAMES[model.month - 1]} ${model.year}, годин: ${hours}`}
                                  title={`${workingDays} ${dayForm === 'one' ? 'робочий день' : dayForm === 'few' ? 'робочі дні' : 'робочих днів'}`}>
@@ -72,6 +71,7 @@ export function MonthRow({model, today, onToggleDay}: MonthRowProps) {
                                       className={day.isWorkingDay() ? 'month-calendar-working' : undefined}
                                       aria-label={`${day.date.toString()} ${day.isWorkingDay() ? 'робочий день' : 'неробочий день'}`}
                                       aria-pressed={day.isWorkingDay()}
+                                      disabled={day.date.toString() > today.toString()}
                                       onClick={() => onToggleDay?.(day.date)}
                                       title={dayTooltip(day)}>
                   {day.date.day}
@@ -79,10 +79,10 @@ export function MonthRow({model, today, onToggleDay}: MonthRowProps) {
                             ))}
                         </div>
                     </details>
-                ) : completed ? (hours === 0 ? '—' : hours) : null}
+                ) : '—'}
             </td>
             <td className="text-center">
-                {completed ? (model.totalSinceCommissioning === 0 ? '—' : model.totalSinceCommissioning) : null}
+                {model.totalSinceCommissioning === 0 ? '—' : model.totalSinceCommissioning}
             </td>
         </tr>
     );

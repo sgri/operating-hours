@@ -10,8 +10,8 @@ describe('YearOfOperation.calculate', () => {
 
         expect(years[0].totalHours).toBe(56);
         expect(years[0].totalSinceCommissioning).toBe(116);
-        expect(years[1].totalHours).toBe(216);
-        expect(years[1].totalSinceCommissioning).toBe(332);
+        expect(years[1].totalHours).toBe(320);
+        expect(years[1].totalSinceCommissioning).toBe(436);
     });
 
     test.each([-1, 1.5, Infinity, NaN, 101])('rejects invalid previous year hours: %s', hours => {
@@ -31,7 +31,7 @@ describe('YearOfOperation.calculate', () => {
         expect(years[0].totalSinceCommissioning).toEqual(16);
         expect(years[1].months).toEqual(months.slice(12));
         expect(years[1].months[0].totalSinceCommissioning).toBe(232);
-        expect(years[1].totalSinceCommissioning).toBe(232);
+        expect(years[1].totalSinceCommissioning).toBe(336);
         expect(Object.isFrozen(years[0].months)).toBe(true);
     });
 
@@ -56,14 +56,15 @@ describe('YearOfOperation.calculate', () => {
         );
     });
 
-    test('returns no years when no month has completed', () => {
-        expect(YearOfOperation.calculate(new OperatingHoursCalculationParams(
+    test('includes the year when no month has completed', () => {
+        const years = YearOfOperation.calculate(new OperatingHoursCalculationParams(
             Temporal.PlainDate.from('2024-01-01'), Temporal.PlainDate.from('2024-01-02'),
-        ))).toEqual([]);
+        ));
+        expect(years[0].totalHours).toBe(16);
     });
 
     test('propagates invalid date ranges', () => {
         const date = Temporal.PlainDate.from('2024-01-01');
-        expect(() => YearOfOperation.calculate(new OperatingHoursCalculationParams(date, date))).toThrow('Commissioning date must be before today');
+        expect(() => YearOfOperation.calculate(new OperatingHoursCalculationParams(date.add({days: 1}), date))).toThrow('Commissioning date must be on or before today');
     });
 });
