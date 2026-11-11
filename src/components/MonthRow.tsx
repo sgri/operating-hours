@@ -28,7 +28,6 @@ function dayTooltip(day: DayInfo): string | undefined {
 }
 
 interface MonthRowProps {
-    monthNumber: number;
     model: MonthOfOperation;
     today: Temporal.PlainDate;
 }
@@ -46,23 +45,23 @@ export function UncalculatedMonthRow({monthNumber, year, today}: { monthNumber: 
 }
 
 /** A single table row backed by MonthOfOperation. */
-export function MonthRow({monthNumber, model, today}: MonthRowProps) {
+export function MonthRow({model, today}: MonthRowProps) {
     const hours = model.workingHours;
     const completed = model.completed(today);
     const workingDays = model.workingDays;
     const dayForm = new Intl.PluralRules('uk').select(workingDays);
     return (
         <tr>
-            <th scope="row" className="fw-normal">{MONTH_NAMES[monthNumber - 1]}</th>
+            <th scope="row" className="fw-normal">{MONTH_NAMES[model.month - 1]}</th>
             <td className="text-center">
                 {completed && hours > 0 ? (
                     <details className="month-calendar">
-                        <summary aria-label={`Календар: ${MONTH_NAMES[monthNumber - 1]} ${model.year}, годин: ${hours}`}
+                        <summary aria-label={`Календар: ${MONTH_NAMES[model.month - 1]} ${model.year}, годин: ${hours}`}
                                  title={`${workingDays} ${dayForm === 'one' ? 'робочий день' : dayForm === 'few' ? 'робочі дні' : 'робочих днів'}`}>
                             {hours}
                         </summary>
                         <div className="month-calendar-grid"
-                             aria-label={`${MONTH_NAMES[monthNumber - 1]} ${model.year}`}>
+                             aria-label={`${MONTH_NAMES[model.month - 1]} ${model.year}`}>
                             {['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'].map(day => <strong key={day}>{day}</strong>)}
                             {Array.from({length: (model.days[0]?.date.with({day: 1}).dayOfWeek ?? 1) - 1}, (_, index) =>
                                 <span key={`empty-${index}`} aria-hidden="true"/>

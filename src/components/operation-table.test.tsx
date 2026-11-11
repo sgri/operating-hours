@@ -10,7 +10,7 @@ const date = (value: string) => Temporal.PlainDate.from(value);
 describe('operation table', () => {
   test('leaves uncalculated months empty but preserves zero-hour completed months', () => {
     expect(renderToStaticMarkup(<UncalculatedMonthRow monthNumber={2} year={2024} today={date('2024-03-01')} />)).toContain('<td class="text-center"></td>');
-    expect(renderToStaticMarkup(<MonthRow monthNumber={1} model={new MonthOfOperation(2024, 1, [])} today={date('2024-03-01')} />)).toContain('—');
+    expect(renderToStaticMarkup(<MonthRow model={new MonthOfOperation(2024, 1, [])} today={date('2024-03-01')} />)).toContain('—');
   });
 
   test.each([2, 3])('shows an unfinished-month tooltip for uncalculated month %s', monthNumber => {
@@ -20,7 +20,7 @@ describe('operation table', () => {
 
   test('renders a calendar highlighting working days for a completed month', () => {
     const month = MonthOfOperation.calculate(new OperatingHoursCalculationParams(date('2022-01-10'), date('2022-02-01')))[0];
-    const html = renderToStaticMarkup(<MonthRow monthNumber={1} model={month} today={date('2022-02-01')} />);
+    const html = renderToStaticMarkup(<MonthRow model={month} today={date('2022-02-01')} />);
 
     expect(html).toContain('<details class="month-calendar">');
     expect(html).toContain('Календар: Січень 2022');
@@ -35,12 +35,15 @@ describe('operation table', () => {
 
   test('shows a weekend start date without special highlighting', () => {
     const months = MonthOfOperation.calculate(new OperatingHoursCalculationParams(date('2022-01-15'), date('2022-03-01')));
-    const january = renderToStaticMarkup(<MonthRow monthNumber={1} model={months[0]} today={date('2022-03-01')} />);
-    const february = renderToStaticMarkup(<MonthRow monthNumber={2} model={months[1]} today={date('2022-03-01')} />);
+    const january = renderToStaticMarkup(<MonthRow model={months[0]} today={date('2022-03-01')} />);
+    const february = renderToStaticMarkup(<MonthRow model={months[1]} today={date('2022-03-01')} />);
 
     expect(january).toContain('aria-label="2022-01-15 неробочий день" title="Субота"');
     expect(january).not.toContain('month-calendar-commissioning');
     expect(february).not.toContain('month-calendar-commissioning');
+    expect(february).toContain('<th scope="row" class="fw-normal">Лютий</th>');
+    expect(february).toContain('Календар: Лютий 2022');
+    expect(february).toContain('aria-label="Лютий 2022"');
   });
 
   test('shows weekend and holiday reasons, including the original date of a transfer', () => {
@@ -52,7 +55,7 @@ describe('operation table', () => {
       new DayInfo(date('2022-01-04'), null, false, false),
       new DayInfo(date('2022-01-05'), null, false, true),
     ]);
-    const html = renderToStaticMarkup(<MonthRow monthNumber={1} model={month} today={date('2022-02-01')} />);
+    const html = renderToStaticMarkup(<MonthRow model={month} today={date('2022-02-01')} />);
 
     expect(html).toContain('aria-label="2022-01-01 неробочий день" title="Субота, Новий рік"');
     expect(html).toContain('aria-label="2022-01-02 неробочий день" title="Неділя"');
@@ -63,7 +66,7 @@ describe('operation table', () => {
 
   test('does not render a calendar for an incomplete month', () => {
     const month = new MonthOfOperation(2024, 2, []);
-    const html = renderToStaticMarkup(<MonthRow monthNumber={2} model={month} today={date('2024-02-29')} />);
+    const html = renderToStaticMarkup(<MonthRow model={month} today={date('2024-02-29')} />);
     expect(html).not.toContain('<details');
   });
 
@@ -89,7 +92,7 @@ describe('operation table', () => {
     ['2024-03-01', true],
   ])('shows a leap-year month only after it ends on %s', (today, completed) => {
     const model = new MonthOfOperation(2024, 2, []);
-    const html = renderToStaticMarkup(<MonthRow monthNumber={2} model={model} today={date(today)} />);
+    const html = renderToStaticMarkup(<MonthRow model={model} today={date(today)} />);
     expect(html.includes('—')).toBe(completed);
   });
 });
