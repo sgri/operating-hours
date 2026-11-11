@@ -70,12 +70,12 @@ describe('operation table', () => {
     expect(html).not.toContain('<details');
   });
 
-  test('keeps a zero-hour calendar available and shows its cumulative total', () => {
+  test('shows a dash without a calendar for a zero-hour month and preserves its cumulative total', () => {
     const day = new DayInfo(date('2024-01-01'), null, false, false, true);
     const month = new MonthOfOperation(2024, 1, [day]).withTotalSinceCommissioning(100);
     const html = renderToStaticMarkup(<MonthRow model={month} today={date('2024-02-01')} />);
-    expect(html).toContain('<details class="month-calendar">');
-    expect(html).toContain('aria-label="2024-01-01 неробочий день" aria-pressed="false"');
+    expect(html).not.toContain('<details');
+    expect(html).toContain('<td class="text-center">—</td>');
     expect(html).toContain('<td class="text-center">100</td>');
   });
 
