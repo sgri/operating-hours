@@ -1,7 +1,7 @@
-const fs = require('node:fs');
-const path = require('node:path');
+import * as fs from 'node:fs';
+import * as path from 'node:path';
 
-const projectDir = path.resolve(__dirname, '..');
+const projectDir = path.resolve(__dirname, '..', '..');
 const templatePath = path.join(projectDir, 'index.template.html');
 const outputPath = path.join(projectDir, 'dist', 'operating-hours.html');
 const cssPath = path.join(projectDir, 'target', 'all.css');

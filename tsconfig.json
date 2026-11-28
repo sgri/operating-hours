@@ -6,7 +6,7 @@
     "sourceMap": true,
     "strict": true,
     "skipLibCheck": true,
-    "rootDir": "./src",
+    "rootDir": ".",
     "outDir": "./target",
     "jsx": "react-jsx",
     "lib": [
@@ -16,6 +16,7 @@
   },
   "include": [
     "src/**/*.ts",
-    "src/**/*.tsx"
+    "src/**/*.tsx",
+    "scripts/**/*.ts"
   ]
 }

@@ -5,12 +5,12 @@
   "scripts": {
     "clean": "node -e \"for (const dir of ['dist', 'target']) require('fs').rmSync(dir, {recursive:true, force:true})\"",
     "compile": "tsc",
-    "build": "npm run compile && esbuild src/index.tsx --bundle --platform=browser --format=iife --target=es2020 --outfile=target/all.js --minify --loader:.css=css && node scripts/inline-assets.cjs",
+    "build": "npm run compile && esbuild src/index.tsx --bundle --platform=browser --format=iife --target=es2020 --outfile=target/all.js --minify --loader:.css=css && node target/scripts/inline-assets.js",
     "test": "npm run build && jest"
   },
   "jest": {
     "roots": [
-      "<rootDir>/target"
+      "<rootDir>/target/src"
     ],
     "testMatch": [
       "**/*.test.js"
