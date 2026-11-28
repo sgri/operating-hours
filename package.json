@@ -3,14 +3,14 @@
   "version": "1.1",
   "description": "",
   "scripts": {
-    "clean": "node -e \"require('fs').rmSync('dist', {recursive:true, force:true})\"",
+    "clean": "node -e \"for (const dir of ['dist', 'target']) require('fs').rmSync(dir, {recursive:true, force:true})\"",
     "compile": "tsc",
-    "build": "npm run compile && esbuild src/index.tsx --bundle --platform=browser --format=iife --target=es2020 --outfile=dist/all.js --minify --loader:.css=css && node scripts/inline-assets.cjs",
+    "build": "npm run compile && esbuild src/index.tsx --bundle --platform=browser --format=iife --target=es2020 --outfile=target/all.js --minify --loader:.css=css && node scripts/inline-assets.cjs",
     "test": "npm run build && jest"
   },
   "jest": {
     "roots": [
-      "<rootDir>/dist"
+      "<rootDir>/target"
     ],
     "testMatch": [
       "**/*.test.js"
