@@ -3,9 +3,9 @@
   "version": "1.1",
   "description": "",
   "scripts": {
-    "clean": "node -e \"for (const dir of ['dist', 'target']) require('fs').rmSync(dir, {recursive:true, force:true})\"",
+    "clean": "rimraf dist out",
     "compile": "tsc",
-    "build": "npm run compile && esbuild src/index.tsx --bundle --platform=browser --format=iife --target=es2020 --outfile=target/all.js --minify --loader:.css=css && node target/scripts/inline-assets.js",
+    "build": "npm run compile && esbuild src/index.tsx --bundle --platform=browser --format=iife --target=es2020 --outfile=out/all.js --minify --loader:.css=css && node out/scripts/inline-assets.js",
     "test": "npm run build && jest"
   },
   "jest": {
@@ -35,7 +35,8 @@
     "typescript": "^5.9.3",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
-    "@types/jest": "^30.0.0"
+    "@types/jest": "^30.0.0",
+    "rimraf": "^6.1.4"
   },
   "dependencies": {
     "@js-temporal/polyfill": "^0.5.1",

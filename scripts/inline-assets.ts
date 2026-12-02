@@ -4,8 +4,8 @@ import * as path from 'node:path';
 const projectDir = path.resolve(__dirname, '..', '..');
 const templatePath = path.join(projectDir, 'index.template.html');
 const outputPath = path.join(projectDir, 'dist', 'operating-hours.html');
-const cssPath = path.join(projectDir, 'target', 'all.css');
-const jsPath = path.join(projectDir, 'target', 'all.js');
+const cssPath = path.join(projectDir, 'out', 'all.css');
+const jsPath = path.join(projectDir, 'out', 'all.js');
 
 const { version } = require(path.join(projectDir, 'package.json'));
 const template = fs.readFileSync(templatePath, 'utf8');
