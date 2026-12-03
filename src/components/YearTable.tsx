@@ -34,7 +34,7 @@ export function YearTable({ model, children, today }: YearTableProps) {
           </thead>
           <tbody>
             {children}
-            <tr className="table-light fw-bold">
+            <tr className="fw-bold">
               <th scope="row">ВСЬОГО</th>
               <td className="text-center" title={getTooltipForLastRow(completed)}>{completed ? (total === 0 ? '—' : total) : null}</td>
               <td className="text-center" title={getTooltipForLastRow(completed)}>{completed ? (model.months.length === 0 || model.totalSinceCommissioning === 0 ? '—' : model.totalSinceCommissioning) : null}</td>
