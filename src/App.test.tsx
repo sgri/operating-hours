@@ -20,6 +20,8 @@ describe('App', () => {
       expect(html).toContain('type="number" id="previousOperatingHours" min="0" step="any" required="" value="0"');
       expect(html).toContain('З них напрацьовано за  рік до дати початку розрахунку, годин</label>');
       expect(html).toContain('type="number" id="previousYearOperatingHours" min="0" max="0" step="1" required="" value="0"');
+      expect(html).toContain('type="button" disabled="">Розгорнути</button>');
+      expect(html.indexOf('Розрахувати</button>')).toBeLessThan(html.indexOf('Розгорнути</button>'));
     } finally {
       if (originalDocument) Object.defineProperty(globalThis, 'document', originalDocument);
       else Reflect.deleteProperty(globalThis, 'document');

@@ -20,6 +20,7 @@ export function App() {
   const [previousOperatingHours, setPreviousOperatingHours] = useState('0');
   const [previousYearOperatingHours, setPreviousYearOperatingHours] = useState('0');
   const [years, setYears] = useState<YearOfOperation[]>([]);
+  const [openCalendars, setOpenCalendars] = useState<Set<string>>(new Set());
   const [calculationDate, setCalculationDate] = useState<Temporal.PlainDate | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -31,6 +32,7 @@ export function App() {
     event.preventDefault();
     if (timer.current !== null) clearTimeout(timer.current);
     setYears([]); // Every click removes previous tables immediately.
+    setOpenCalendars(new Set());
     setError('');
     setLoading(true);
 
@@ -61,6 +63,10 @@ export function App() {
       }
     }, LOADING_DELAY_MS);
   }
+
+  const calendarKeys = years.flatMap(year => year.months.filter(month => month.workingHours > 0)
+    .map(month => `${month.year}-${month.month}`));
+  const allCalendarsOpen = calendarKeys.length > 0 && calendarKeys.every(key => openCalendars.has(key));
 
   return (
     <main className={`container-fluid py-4 ${loading ? 'is-loading' : ''}`} aria-busy={loading}>
@@ -93,6 +99,12 @@ export function App() {
             {loading ? 'Розрахунок…' : 'Розрахувати'}
           </button>
         </div>
+        <div className="col-12 col-md-3">
+          <button className="btn btn-primary w-100" type="button" disabled={loading || calendarKeys.length === 0}
+                  onClick={() => setOpenCalendars(new Set(allCalendarsOpen ? [] : calendarKeys))}>
+            {allCalendarsOpen ? 'Згорнути' : 'Розгорнути'}
+          </button>
+        </div>
       </form>
 
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
@@ -105,6 +117,13 @@ export function App() {
                 const model = months.get(index + 1);
                 return model
                   ? <MonthRow key={index + 1} model={model} today={calculationDate}
+                              open={openCalendars.has(`${model.year}-${model.month}`)}
+                              onToggleCalendar={open => setOpenCalendars(current => {
+                                const next = new Set(current);
+                                const key = `${model.year}-${model.month}`;
+                                if (open) next.add(key); else next.delete(key);
+                                return next;
+                              })}
                               onToggleDay={date => setYears(current => YearOfOperation.toggleDay(current, date))} />
                   : <UncalculatedMonthRow key={index + 1} monthNumber={index + 1} year={year.year} today={calculationDate} />;
               })}

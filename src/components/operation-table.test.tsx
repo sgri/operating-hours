@@ -33,6 +33,14 @@ describe('operation table', () => {
     expect((html.match(/aria-hidden="true"/g) || [])).toHaveLength(5);
   });
 
+  test('renders a calendar in the requested open state', () => {
+    const month = MonthOfOperation.calculate(new OperatingHoursCalculationParams(date('2022-01-10'), date('2022-02-01')))[0];
+    expect(renderToStaticMarkup(<MonthRow model={month} today={date('2022-02-01')} open />))
+      .toContain('<details class="month-calendar" open="">');
+    expect(renderToStaticMarkup(<MonthRow model={month} today={date('2022-02-01')} open={false} />))
+      .toContain('<details class="month-calendar">');
+  });
+
   test('shows a weekend start date without special highlighting', () => {
     const months = MonthOfOperation.calculate(new OperatingHoursCalculationParams(date('2022-01-15'), date('2022-03-01')));
     const january = renderToStaticMarkup(<MonthRow model={months[0]} today={date('2022-03-01')} />);

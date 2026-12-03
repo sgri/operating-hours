@@ -31,6 +31,8 @@ interface MonthRowProps {
     model: MonthOfOperation;
     today: Temporal.PlainDate;
     onToggleDay?: (date: Temporal.PlainDate) => void;
+    open?: boolean;
+    onToggleCalendar?: (open: boolean) => void;
 }
 
 export function UncalculatedMonthRow({monthNumber, year, today}: { monthNumber: number; year: number; today: Temporal.PlainDate }) {
@@ -46,7 +48,7 @@ export function UncalculatedMonthRow({monthNumber, year, today}: { monthNumber: 
 }
 
 /** A single table row backed by MonthOfOperation. */
-export function MonthRow({model, today, onToggleDay}: MonthRowProps) {
+export function MonthRow({model, today, onToggleDay, open, onToggleCalendar}: MonthRowProps) {
     const hours = model.workingHours;
     const workingDays = model.workingDays;
     const dayForm = new Intl.PluralRules('uk').select(workingDays);
@@ -55,7 +57,8 @@ export function MonthRow({model, today, onToggleDay}: MonthRowProps) {
             <th scope="row" className="fw-normal">{MONTH_NAMES[model.month - 1]}</th>
             <td className="text-center">
                 {hours > 0 ? (
-                    <details className="month-calendar">
+                    <details className="month-calendar" open={open}
+                             onToggle={event => onToggleCalendar?.(event.currentTarget.open)}>
                         <summary aria-label={`Календар: ${MONTH_NAMES[model.month - 1]} ${model.year}, годин: ${hours}`}
                                  title={`${workingDays} ${dayForm === 'one' ? 'робочий день' : dayForm === 'few' ? 'робочі дні' : 'робочих днів'}`}>
                             {hours === 0 ? '—' : hours}
