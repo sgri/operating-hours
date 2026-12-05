@@ -36,13 +36,11 @@ interface MonthRowProps {
 }
 
 export function UncalculatedMonthRow({monthNumber, year, today}: { monthNumber: number; year: number; today: Temporal.PlainDate }) {
-    const tooltip = year > today.year || (year === today.year && monthNumber >= today.month)
-        ? 'Місяць ще не закінчився' : undefined;
     return (
         <tr>
             <th scope="row" className="fw-normal">{MONTH_NAMES[monthNumber - 1]}</th>
-            <td className="text-center" title={tooltip}></td>
-            <td className="text-center" title={tooltip}></td>
+            <td className="text-center"></td>
+            <td className="text-center"></td>
         </tr>
     );
 }
