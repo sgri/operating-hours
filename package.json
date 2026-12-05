@@ -10,7 +10,7 @@
   },
   "jest": {
     "roots": [
-      "<rootDir>/target/src"
+      "<rootDir>/out/src"
     ],
     "testMatch": [
       "**/*.test.js"
