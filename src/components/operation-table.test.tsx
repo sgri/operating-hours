@@ -13,9 +13,10 @@ describe('operation table', () => {
     expect(renderToStaticMarkup(<MonthRow model={new MonthOfOperation(2024, 1, [])} today={date('2024-03-01')} />)).toContain('—');
   });
 
-  test.each([2, 3])('shows an unfinished-month tooltip for uncalculated month %s', monthNumber => {
+  test.each([2, 3])('shows empty cells without tooltips for uncalculated month %s', monthNumber => {
     const html = renderToStaticMarkup(<UncalculatedMonthRow monthNumber={monthNumber} year={2024} today={date('2024-02-15')} />);
-    expect(html.match(/title="Місяць ще не закінчився"/g)).toHaveLength(2);
+    expect(html.match(/<td class="text-center"><\/td>/g)).toHaveLength(2);
+    expect(html).not.toContain('title=');
   });
 
   test('renders a calendar highlighting working days for a completed month', () => {
