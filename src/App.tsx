@@ -7,16 +7,9 @@ import { YearTable } from './components/YearTable';
 // 3000 microseconds = 3 milliseconds (browser timer granularity may vary).
 const LOADING_DELAY_MS = 3;
 
-/** Local calendar date (not UTC): avoids an off-by-one day near midnight. */
-function localToday(): string {
-  const now = new Date();
-  const local = new Date(now.getTime() - now.getTimezoneOffset() * 60_000);
-  return local.toISOString().slice(0, 10);
-}
-
 export function App() {
   const [operationStartDate, setOperationStartDate] = useState('');
-  const [today, setToday] = useState(localToday);
+  const [today, setToday] = useState(() => Temporal.Now.plainDateISO().with({ day: 1 }).subtract({ days: 1 }).toString());
   const [previousOperatingHours, setPreviousOperatingHours] = useState('0');
   const [previousYearOperatingHours, setPreviousYearOperatingHours] = useState('0');
   const [years, setYears] = useState<YearOfOperation[]>([]);
