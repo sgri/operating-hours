@@ -6,6 +6,9 @@ describe('YearOfOperation constructor', () => {
     test('rejects an empty list of months', () => {
         expect(() => new YearOfOperation(2024, [], 0)).toThrow(RangeError);
     });
+    test.each([1, 11, 13])('rejects a list of %s months', count => {
+        expect(() => new YearOfOperation(2024, Array(count).fill(new MonthOfOperation(2024, 1, [])), 0)).toThrow(RangeError);
+    });
 });
 
 describe('YearOfOperation.calculate', () => {
@@ -53,7 +56,7 @@ describe('YearOfOperation.calculate', () => {
         expect(years.map(year => year.months.map(month => month.month))).toEqual([
             Array.from({length: 12}, (_, index) => index + 1),
             Array.from({length: 12}, (_, index) => index + 1),
-            [1],
+            Array.from({length: 12}, (_, index) => index + 1),
         ]);
         expect(years.flatMap(year => year.months)).toEqual(months);
         expect(years[1].months[1].days).toHaveLength(29);

@@ -1,12 +1,11 @@
 import type { ReactNode } from 'react';
 import type { Temporal } from '@js-temporal/polyfill';
 import type { YearOfOperation } from '../models';
-import * as buffer from "node:buffer";
 
 interface YearTableProps {
   model: YearOfOperation;
   children: ReactNode;
-  today: Temporal.PlainDate;
+  endDate: Temporal.PlainDate;
 }
 
 function getTooltipForLastRow(isCompleted: boolean): string | undefined {
@@ -14,9 +13,10 @@ function getTooltipForLastRow(isCompleted: boolean): string | undefined {
 }
 
 /** The MonthRow components are supplied through children. */
-export function YearTable({ model, children, today }: YearTableProps) {
+export function YearTable({ model, children, endDate }: YearTableProps) {
   const total = model.totalHours;
-  const complete = model.isComplete
+  const december = model.months[11];
+  const complete = !december.isBefore(endDate);
   return (
     <section className="mb-4" aria-label={`Рік ${model.year}`}>
       <div className="table-responsive">

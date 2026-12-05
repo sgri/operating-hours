@@ -65,7 +65,7 @@ export class WarWorkingDayStrategy implements WorkingDayStrategy {
 }
 
 export class OperatingHoursCalculationParams {
-    constructor(readonly operationStartDate: PlainDate, readonly today: PlainDate, readonly previousOperatingHours: number = 0,
+    constructor(readonly startDate: PlainDate, readonly endDate: PlainDate, readonly previousOperatingHours: number = 0,
                 readonly previousYearOperatingHours: number = 0) {
         if (!Number.isFinite(previousOperatingHours) || previousOperatingHours < 0) {
             throw new RangeError('Previous operating hours must be a non-negative finite number');
@@ -103,8 +103,16 @@ export class MonthOfOperation {
         return Object.freeze(Object.assign(Object.create(Object.getPrototypeOf(this)), this, {totalSinceCommissioning}));
     }
 
-    completed(today: PlainDate): boolean {
-        return PlainDate.compare(PlainDate.from({year: this.year, month: this.month, day: 1}), today.with({day: 1})) < 0;
+    includes(date: PlainDate): boolean {
+        return !this.isBefore(date) && !this.isAfter(date);
+    }
+
+    isBefore(date: PlainDate): boolean {
+        return PlainDate.compare(date, PlainDate.from({year: this.year, month: this.month, day: 1})) < 0;
+    }
+
+    isAfter(date: PlainDate): boolean {
+        return PlainDate.compare(date, PlainDate.from({year: this.year, month: this.month, day: 1}).add({months: 1})) >= 0;
     }
 
     get workingDays(): number {
@@ -115,8 +123,8 @@ export class MonthOfOperation {
         return this.workingDays * 8;
     }
 
-    static calculate({operationStartDate, today, previousOperatingHours}: OperatingHoursCalculationParams): MonthOfOperation[] {
-        if (PlainDate.compare(operationStartDate, today) > 0) {
+    static calculate({startDate, endDate, previousOperatingHours}: OperatingHoursCalculationParams): MonthOfOperation[] {
+        if (PlainDate.compare(startDate, endDate) > 0) {
             throw new RangeError('Commissioning date must be on or before today');
         }
         const months: MonthOfOperation[] = [];
@@ -124,8 +132,8 @@ export class MonthOfOperation {
         const war = new WarWorkingDayStrategy();
         const cutoff = PlainDate.from('2022-02-24');
         let totalSinceCommissioning:number = previousOperatingHours;
-        for (let startOfMonth = operationStartDate.with({day: 1}).with({month : 1});
-             PlainDate.compare(startOfMonth, today) <= 0;
+        for (let startOfMonth = startDate.with({day: 1}).with({month : 1});
+             startOfMonth.year <= endDate.year;
              startOfMonth = startOfMonth.add({months: 1})) {
             const days: DayInfo[] = [];
             const endOfMonth = startOfMonth.add({months: 1});
@@ -135,7 +143,7 @@ export class MonthOfOperation {
                     day,
                     strategy.getHoliday(day),
                     strategy.isWeekend(day),
-                    PlainDate.compare(day, operationStartDate) < 0 || PlainDate.compare(day, today) > 0,
+                    PlainDate.compare(day, startDate) < 0 || PlainDate.compare(day, endDate) > 0,
                 ));
             }
             const m = new MonthOfOperation(startOfMonth.year, startOfMonth.month, days);
@@ -154,8 +162,8 @@ export class YearOfOperation {
         if (!Number.isInteger(year)) {
             throw new RangeError('Year must be an integer');
         }
-        if (!months || months.length === 0) {
-            throw new RangeError('No months provided');
+        if (!months || months.length !== 12) {
+            throw new RangeError('A year must contain 12 months');
         }
 
         this.year = year;
@@ -169,7 +177,7 @@ export class YearOfOperation {
         for (const month of months) {
             if (years.length === 0 || years[years.length - 1].year !== month.year) {
                 years.push(new YearOfOperation(month.year, months.filter(candidate => candidate.year === month.year),
-                    month.year === params.operationStartDate.year ? params.previousYearOperatingHours : 0));
+                    month.year === params.startDate.year ? params.previousYearOperatingHours : 0));
             }
         }
         return years;
@@ -206,10 +214,6 @@ export class YearOfOperation {
 
     get totalSinceCommissioning(): number {
         return this.months[this.months.length - 1].totalSinceCommissioning;
-    }
-
-    get isComplete():boolean {
-        return this.months[this.months.length - 1].month === 12;
     }
 
 }

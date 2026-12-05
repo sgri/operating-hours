@@ -29,37 +29,30 @@ function dayTooltip(day: DayInfo): string | undefined {
 
 interface MonthRowProps {
     model: MonthOfOperation;
-    today: Temporal.PlainDate;
+    endDate: Temporal.PlainDate;
+    startDate?: Temporal.PlainDate;
     onToggleDay?: (date: Temporal.PlainDate) => void;
     open?: boolean;
     onToggleCalendar?: (open: boolean) => void;
 }
 
-export function UncalculatedMonthRow({monthNumber, year, today}: { monthNumber: number; year: number; today: Temporal.PlainDate }) {
-    return (
-        <tr>
-            <th scope="row" className="fw-normal">{MONTH_NAMES[monthNumber - 1]}</th>
-            <td className="text-center"></td>
-            <td className="text-center"></td>
-        </tr>
-    );
-}
-
 /** A single table row backed by MonthOfOperation. */
-export function MonthRow({model, today, onToggleDay, open, onToggleCalendar}: MonthRowProps) {
+export function MonthRow({model, startDate, endDate, onToggleDay, open, onToggleCalendar}: MonthRowProps) {
     const hours = model.workingHours;
     const workingDays = model.workingDays;
     const dayForm = new Intl.PluralRules('uk').select(workingDays);
+    const beforeStart = startDate && model.isAfter(startDate);
+    const afterEnd = model.isBefore(endDate);
     return (
         <tr>
             <th scope="row" className="fw-normal">{MONTH_NAMES[model.month - 1]}</th>
             <td className="text-center">
-                {hours > 0 ? (
+                {beforeStart ? '—' : afterEnd ? null : (
                     <details className="month-calendar" open={open}
                              onToggle={event => onToggleCalendar?.(event.currentTarget.open)}>
                         <summary aria-label={`Календар: ${MONTH_NAMES[model.month - 1]} ${model.year}, годин: ${hours}`}
                                  title={`${workingDays} ${dayForm === 'one' ? 'робочий день' : dayForm === 'few' ? 'робочі дні' : 'робочих днів'}`}>
-                            {hours === 0 ? '—' : hours}
+                            {hours}
                         </summary>
                         <div className="month-calendar-grid"
                              aria-label={`${MONTH_NAMES[model.month - 1]} ${model.year}`}>
@@ -72,7 +65,7 @@ export function MonthRow({model, today, onToggleDay, open, onToggleCalendar}: Mo
                                       className={day.isWorkingDay() ? 'month-calendar-working' : undefined}
                                       aria-label={`${day.date.toString()} ${day.isWorkingDay() ? 'робочий день' : 'неробочий день'}`}
                                       aria-pressed={day.isWorkingDay()}
-                                      disabled={day.date.toString() > today.toString()}
+                                      disabled={day.date.toString() > endDate.toString()}
                                       onClick={() => onToggleDay?.(day.date)}
                                       title={dayTooltip(day)}>
                   {day.date.day}
@@ -80,10 +73,10 @@ export function MonthRow({model, today, onToggleDay, open, onToggleCalendar}: Mo
                             ))}
                         </div>
                     </details>
-                ) : '—'}
+                )}
             </td>
             <td className="text-center">
-                {model.totalSinceCommissioning === 0 ? '—' : model.totalSinceCommissioning}
+                {beforeStart ? '—' : afterEnd ? null : model.totalSinceCommissioning}
             </td>
         </tr>
     );

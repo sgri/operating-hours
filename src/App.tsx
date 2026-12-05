@@ -1,20 +1,21 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Temporal } from '@js-temporal/polyfill';
-import { MonthOfOperation, OperatingHoursCalculationParams, YearOfOperation } from './models';
-import { MonthRow, UncalculatedMonthRow } from './components/MonthRow';
+import { OperatingHoursCalculationParams, YearOfOperation } from './models';
+import { MonthRow } from './components/MonthRow';
 import { YearTable } from './components/YearTable';
 
 // 3000 microseconds = 3 milliseconds (browser timer granularity may vary).
 const LOADING_DELAY_MS = 3;
 
 export function App() {
-  const [operationStartDate, setOperationStartDate] = useState('');
-  const [today, setToday] = useState(() => Temporal.Now.plainDateISO().with({ day: 1 }).subtract({ days: 1 }).toString());
+  const [startDateStr, setStartDateStr] = useState('');
+  const [endDateStr, setEndDateStr] = useState(() => Temporal.Now.plainDateISO().with({ day: 1 }).subtract({ days: 1 }).toString());
   const [previousOperatingHours, setPreviousOperatingHours] = useState('0');
   const [previousYearOperatingHours, setPreviousYearOperatingHours] = useState('0');
   const [years, setYears] = useState<YearOfOperation[]>([]);
   const [openCalendars, setOpenCalendars] = useState<Set<string>>(new Set());
-  const [calculationDate, setCalculationDate] = useState<Temporal.PlainDate | null>(null);
+  const [endDate, setEndDate] = useState<Temporal.PlainDate | null>(null);
+  const [calculationStartDate, setCalculationStartDate] = useState<Temporal.PlainDate | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -32,7 +33,7 @@ export function App() {
     timer.current = setTimeout(() => {
       timer.current = null;
       try {
-        if (!operationStartDate || !today) throw new Error('Вкажіть обидві дати.');
+        if (!startDateStr || !endDateStr) throw new Error('Вкажіть обидві дати.');
         const hours = Number(previousOperatingHours);
         if (!previousOperatingHours || !Number.isFinite(hours) || hours < 0) {
           throw new Error('Напрацьовано повинно бути невід’ємним числом.');
@@ -41,14 +42,15 @@ export function App() {
         if (!previousYearOperatingHours || !Number.isInteger(yearHours) || yearHours < 0 || yearHours > hours) {
           throw new Error('Напрацьовано за рік повинно бути невід’ємним цілим числом і не перевищувати загальне попереднє Напрацьовано.');
         }
-        const commissioning = Temporal.PlainDate.from(operationStartDate);
-        const endDate = Temporal.PlainDate.from(today);
+        const commissioning = Temporal.PlainDate.from(startDateStr);
+        const endDate = Temporal.PlainDate.from(endDateStr);
         if (Temporal.PlainDate.compare(commissioning, endDate) > 0) {
           throw new Error('Дата початку експлуатації не може бути пізнішою за дату кінця експлуатації.');
         }
         // Required entry point: use the existing YearOfOperation.calculate().
         setYears(YearOfOperation.calculate(new OperatingHoursCalculationParams(commissioning, endDate, hours, yearHours)));
-        setCalculationDate(endDate);
+        setEndDate(endDate);
+        setCalculationStartDate(commissioning);
       } catch (cause) {
         setError(cause instanceof Error ? cause.message : 'Помилка розрахунку.');
       } finally {
@@ -68,12 +70,12 @@ export function App() {
         <div className="col-12 col-md-3">
           <label className="form-label" htmlFor="operationStartDate" title="Якщо припадає на вихідний або свято, то розрахунок починається з наступного робочого дня">Дата початку експлуатації (включно)</label>
           <input className="form-control" type="date" id="operationStartDate"
-                 min="2014-01-01" value={operationStartDate} onChange={e => setOperationStartDate(e.target.value)} required />
+                 min="2014-01-01" value={startDateStr} onChange={e => setStartDateStr(e.target.value)} required />
         </div>
         <div className="col-12 col-md-3">
           <label className="form-label" htmlFor="today">Дата кінця експлуатації (включно)</label>
           <input className="form-control" type="date" id="today"
-                 value={today} onChange={e => setToday(e.target.value)} required />
+                 value={endDateStr} onChange={e => setEndDateStr(e.target.value)} required />
         </div>
         <div className="w-100" />
         <div className="col-12 col-md-3">
@@ -82,7 +84,7 @@ export function App() {
                  value={previousOperatingHours} onChange={e => setPreviousOperatingHours(e.target.value)} required />
         </div>
         <div className="col-12 col-md-3">
-          <label className="form-label" htmlFor="previousYearOperatingHours" title="Використовується для врахування раніше заповнених годин в формулярі при розрахунку">З них напрацьовано за {operationStartDate ? operationStartDate.slice(0, 4) : ''} рік до дати початку експлуатації, годин</label>
+          <label className="form-label" htmlFor="previousYearOperatingHours" title="Використовується для врахування раніше заповнених годин в формулярі при розрахунку">З них напрацьовано за {startDateStr ? startDateStr.slice(0, 4) : ''} рік до дати початку експлуатації, годин</label>
           <input className="form-control" type="number" id="previousYearOperatingHours" min="0" max={previousOperatingHours} step="1"
                  value={previousYearOperatingHours} onChange={e => setPreviousYearOperatingHours(e.target.value)} required />
         </div>
@@ -102,27 +104,21 @@ export function App() {
 
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
       <div className="year-tables">
-        {calculationDate && years.map(year => {
-          const months = new Map<number, MonthOfOperation>(year.months.map(month => [month.month, month]));
-          return (
-            <YearTable key={year.year} model={year} today={calculationDate}>
-              {Array.from({ length: 12 }, (_, index) => {
-                const model = months.get(index + 1);
-                return model
-                  ? <MonthRow key={index + 1} model={model} today={calculationDate}
-                              open={openCalendars.has(`${model.year}-${model.month}`)}
-                              onToggleCalendar={open => setOpenCalendars(current => {
+        {endDate && calculationStartDate && years.map(year => (
+            <YearTable key={year.year} model={year} endDate={endDate}>
+              {year.months.map(model => (
+                  <MonthRow key={model.month} model={model} endDate={endDate} startDate={calculationStartDate}
+                            open={openCalendars.has(`${model.year}-${model.month}`)}
+                            onToggleCalendar={open => setOpenCalendars(current => {
                                 const next = new Set(current);
                                 const key = `${model.year}-${model.month}`;
                                 if (open) next.add(key); else next.delete(key);
                                 return next;
                               })}
-                              onToggleDay={date => setYears(current => YearOfOperation.toggleDay(current, date))} />
-                  : <UncalculatedMonthRow key={index + 1} monthNumber={index + 1} year={year.year} today={calculationDate} />;
-              })}
+                            onToggleDay={date => setYears(current => YearOfOperation.toggleDay(current, date))} />
+              ))}
             </YearTable>
-          );
-        })}
+        ))}
       </div>
     </main>
   );

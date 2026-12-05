@@ -30,13 +30,18 @@ describe('MonthOfOperation model', () => {
         expect(month.days.find(day => day.isWorkingDay())?.date.toString()).toBe(firstWorking);
     });
     test.each([
-        ['2024-02-01', false],
-        ['2024-02-29', false],
-        ['2024-03-01', true],
-        ['2023-12-31', false],
-        ['2025-01-01', true],
-    ])('checks whether February 2024 has completed on %s', (today, completed) => {
-        expect(new MonthOfOperation(2024, 2, []).completed(Temporal.PlainDate.from(today))).toBe(completed);
+        ['2024-01-31', true, false, false],
+        ['2024-02-01', false, true, false],
+        ['2024-02-29', false, true, false],
+        ['2024-03-01', false, false, true],
+        ['2023-12-31', true, false, false],
+        ['2025-01-01', false, false, true],
+    ])('compares February 2024 with %s', (value, before, included, after) => {
+        const month = new MonthOfOperation(2024, 2, []);
+        const date = Temporal.PlainDate.from(value);
+        expect(month.isBefore(date)).toBe(before);
+        expect(month.includes(date)).toBe(included);
+        expect(month.isAfter(date)).toBe(after);
     });
     test.each([2023, 2024])('matches calendar month lengths in %s', year => {
         const months = MonthOfOperation.calculate(new OperatingHoursCalculationParams(
@@ -61,7 +66,7 @@ describe('MonthOfOperation model', () => {
             ...Array(20).fill(true), ...Array(8).fill(false),
         ]);
         expect(months[2].days.every(day => day.outOfRange === false)).toBe(true);
-        expect(months.map(month => month.totalSinceCommissioning)).toEqual([0, 56, 272]);
+        expect(months.map(month => month.totalSinceCommissioning)).toEqual([0, 56, ...Array(10).fill(272)]);
     });
 
     test('carries cumulative working hours across a year boundary', () => {
@@ -106,7 +111,7 @@ describe('MonthOfOperation model', () => {
             Temporal.PlainDate.from('2022-02-21'), Temporal.PlainDate.from('2022-03-31'),
         ));
 
-        expect(months.map(month => [month.year, month.month])).toEqual([[2022, 1], [2022, 2], [2022, 3]]);
+        expect(months.map(month => [month.year, month.month])).toEqual(Array.from({length: 12}, (_, i) => [2022, i + 1]));
         expect(months[1].days.map(day => day.date.day)).toEqual(Array.from({length: 28}, (_, i) => i + 1));
         expect(months[2].days).toHaveLength(31);
         expect(months[1].days[18].becauseWeekend).toBe(true); // pre-war Saturday
@@ -118,11 +123,12 @@ describe('MonthOfOperation model', () => {
     test('includes the final partial month and months before commissioning', () => {
         expect(MonthOfOperation.calculate(new OperatingHoursCalculationParams(
             Temporal.PlainDate.from('2024-02-01'), Temporal.PlainDate.from('2024-02-28'),
-        )).map(month => month.month)).toEqual([1, 2]);
+        )).map(month => month.month)).toEqual(Array.from({length: 12}, (_, i) => i + 1));
         const months = MonthOfOperation.calculate(new OperatingHoursCalculationParams(
             Temporal.PlainDate.from('2024-02-29'), Temporal.PlainDate.from('2024-03-01'),
         ));
-        expect(months.map(month => month.month)).toEqual([1, 2, 3]);
+        expect(months.map(month => month.month)).toEqual(Array.from({length: 12}, (_, i) => i + 1));
+        expect(months.slice(3).every(month => month.days.every(day => day.outOfRange))).toBe(true);
         expect(months[1].days).toHaveLength(29);
         expect(months[1].days[0].date.toString()).toBe('2024-02-01');
         expect(months[1].days[28].date.toString()).toBe('2024-02-29');
@@ -146,7 +152,8 @@ describe('MonthOfOperation model', () => {
             Temporal.PlainDate.from('2021-12-30'), Temporal.PlainDate.from('2022-01-31'),
         ));
         expect(months.map(month => [month.year, month.month])).toEqual([
-            ...Array.from({length: 12}, (_, i) => [2021, i + 1]), [2022, 1],
+            ...Array.from({length: 12}, (_, i) => [2021, i + 1]),
+            ...Array.from({length: 12}, (_, i) => [2022, i + 1]),
         ]);
         expect(months.slice(0, 11).every(month => month.days.every(day => day.outOfRange))).toBe(true);
         const january = months[12];
