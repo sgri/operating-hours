@@ -75,18 +75,21 @@ describe('operation table', () => {
     expect(html).toContain('aria-label="2022-01-05 неробочий день" aria-pressed="false">');
   });
 
-  test('does not render a calendar for an incomplete month', () => {
+  test('renders an empty calendar when a month has no days', () => {
     const month = new MonthOfOperation(2024, 2, []);
     const html = renderToStaticMarkup(<MonthRow model={month} endDate={date('2024-02-29')} />);
-    expect(html).not.toContain('<details');
+    expect(html).toContain('<details class="month-calendar">');
+    expect(html).toContain('Календар: Лютий 2024, годин: 0');
+    expect(html).not.toContain('<button');
   });
 
-  test('shows a dash without a calendar for a zero-hour month and preserves its cumulative total', () => {
+  test('shows a calendar for a zero-hour month and preserves its cumulative total', () => {
     const day = new DayInfo(date('2024-01-01'), null, false, false, true);
     const month = new MonthOfOperation(2024, 1, [day]).withTotalSinceCommissioning(100);
     const html = renderToStaticMarkup(<MonthRow model={month} endDate={date('2024-02-01')} />);
-    expect(html).not.toContain('<details');
-    expect(html).toContain('<td class="text-center">—</td>');
+    expect(html).toContain('<details class="month-calendar">');
+    expect(html).toContain('Календар: Січень 2024, годин: 0');
+    expect(html).toContain('aria-label="2024-01-01 неробочий день" aria-pressed="false"');
     expect(html).toContain('<td class="text-center">100</td>');
   });
 
