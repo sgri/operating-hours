@@ -89,10 +89,12 @@ describe('operation table', () => {
   });
 
   test.each([
-    ['2024-12-30', false],
-    ['2024-12-31', false],
+    ['2024-11-30', false],
+    ['2024-12-01', true],
+    ['2024-12-30', true],
+    ['2024-12-31', true],
     ['2025-01-01', true],
-  ])('shows yearly totals only after year end on %s', (today, completed) => {
+  ])('shows yearly totals once December is included on %s', (today, completed) => {
     const model = YearOfOperation.calculate(new OperatingHoursCalculationParams(date('2024-01-01'), date(today)))[0];
     const html = renderToStaticMarkup(<YearTable model={model} today={date(today)}>{null}</YearTable>);
     const totals = html.split('<th scope="row">ВСЬОГО</th>')[1];
@@ -100,7 +102,7 @@ describe('operation table', () => {
       expect(totals).toContain(`>${model.totalHours}</td>`);
       expect(totals).toContain(`>${model.totalSinceCommissioning}</td>`);
     } else {
-      expect(totals).toContain('<td class="text-center" title="Рік ще не закінчився"></td><td class="text-center" title="Рік ще не закінчився"></td>');
+      expect(totals).toContain('<td class="text-center" title="Даних за грудень ще немає"></td><td class="text-center" title="Даних за грудень ще немає"></td>');
     }
   });
 
