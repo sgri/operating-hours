@@ -13,12 +13,12 @@ describe('App', () => {
 
       expect(querySelector).toHaveBeenCalledWith('meta[name="application-version"]');
       expect(html).toContain('<small class="text-muted">v1.2.3</small>');
-      expect(html).toContain('Дата кінця розрахунку (включно)');
+      expect(html).toContain('Дата кінця експлуатації (включно)');
       expect(html.indexOf('id="today"')).toBeLessThan(html.indexOf('id="previousOperatingHours"'));
       expect(html.indexOf('id="previousOperatingHours"')).toBeLessThan(html.indexOf('id="previousYearOperatingHours"'));
-      expect(html).toContain('Напрацьовано з моменту введення виробу в екплуатацію до дати початку розрахунку, годин');
+      expect(html).toContain('Напрацьовано з моменту введення виробу в експлуатацію до дати початку експлуатації, годин');
       expect(html).toContain('type="number" id="previousOperatingHours" min="0" step="any" required="" value="0"');
-      expect(html).toContain('З них напрацьовано за  рік до дати початку розрахунку, годин</label>');
+      expect(html).toContain('З них напрацьовано за  рік до дати початку експлуатації, годин</label>');
       expect(html).toContain('type="number" id="previousYearOperatingHours" min="0" max="0" step="1" required="" value="0"');
       expect(html).toContain('type="button" disabled="">Розгорнути</button>');
       expect(html.indexOf('Розрахувати</button>')).toBeLessThan(html.indexOf('Розгорнути</button>'));
