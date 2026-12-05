@@ -16,10 +16,10 @@ const js = fs.readFileSync(jsPath, 'utf8');
 const escapedCss = css.replace(/<\/style/gi, '<\\/style');
 const escapedJs = js.replace(/<\/script/gi, '<\\/script');
 
-const cssLink = /<link\s+rel=["']stylesheet["']\s+href=["']target\/all\.css["']\s*\/?\s*>/;
-const jsTag = /<script\s+src=["']target\/all\.js["']\s+defer\s*><\/script>/;
+const cssLink = /<link\s+rel=["']stylesheet["']\s+href=["']out\/all\.css["']\s*\/?\s*>/;
+const jsTag = /<script\s+src=["']out\/all\.js["']\s+defer\s*><\/script>/;
 if (!cssLink.test(template) || !jsTag.test(template)) {
-  throw new Error('Expected target/all.css and target/all.js references in index.template.html');
+  throw new Error('Expected out/all.css and out/all.js references in index.template.html');
 }
 const html = template
   .replace('__APPLICATION_VERSION__', () => version)
