@@ -154,7 +154,7 @@ export class YearOfOperation {
         if (!Number.isInteger(year)) {
             throw new RangeError('Year must be an integer');
         }
-        if (!months) {
+        if (!months || months.length === 0) {
             throw new RangeError('No months provided');
         }
 
@@ -206,6 +206,10 @@ export class YearOfOperation {
 
     get totalSinceCommissioning(): number {
         return this.months[this.months.length - 1].totalSinceCommissioning;
+    }
+
+    get isComplete():boolean {
+        return this.months[this.months.length - 1].month === 12;
     }
 
 }

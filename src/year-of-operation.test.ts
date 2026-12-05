@@ -2,6 +2,12 @@ import { describe, expect, test } from '@jest/globals';
 import { Temporal } from '@js-temporal/polyfill';
 import { MonthOfOperation, OperatingHoursCalculationParams, YearOfOperation } from './models';
 
+describe('YearOfOperation constructor', () => {
+    test('rejects an empty list of months', () => {
+        expect(() => new YearOfOperation(2024, [], 0)).toThrow(RangeError);
+    });
+});
+
 describe('YearOfOperation.calculate', () => {
     test('includes previous year hours only in the start year without double counting cumulative hours', () => {
         const start = Temporal.PlainDate.from('2023-12-29');

@@ -10,13 +10,13 @@ interface YearTableProps {
 }
 
 function getTooltipForLastRow(isCompleted: boolean): string | undefined {
-  return isCompleted ? undefined : "Рік ще не закінчився";
+  return isCompleted ? undefined : "Даних за грудень ще немає";
 }
 
 /** The MonthRow components are supplied through children. */
 export function YearTable({ model, children, today }: YearTableProps) {
   const total = model.totalHours;
-  const completed = model.year < today.year;
+  const complete = model.isComplete
   return (
     <section className="mb-4" aria-label={`Рік ${model.year}`}>
       <div className="table-responsive">
@@ -36,8 +36,8 @@ export function YearTable({ model, children, today }: YearTableProps) {
             {children}
             <tr className="fw-bold">
               <th scope="row">ВСЬОГО</th>
-              <td className="text-center" title={getTooltipForLastRow(completed)}>{completed ? (total === 0 ? '—' : total) : null}</td>
-              <td className="text-center" title={getTooltipForLastRow(completed)}>{completed ? (model.months.length === 0 || model.totalSinceCommissioning === 0 ? '—' : model.totalSinceCommissioning) : null}</td>
+              <td className="text-center" title={getTooltipForLastRow(complete)}>{complete ? (total === 0 ? '—' : total) : null}</td>
+              <td className="text-center" title={getTooltipForLastRow(complete)}>{complete ? (model.totalSinceCommissioning === 0 ? '—' : model.totalSinceCommissioning) : null}</td>
             </tr>
           </tbody>
         </table>
