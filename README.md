@@ -6,6 +6,8 @@
 
 Найновіша версія доступна за посиланням: https://sgri.github.io/operating-hours/
 
+[CI на GitHub Actions](https://github.com/sgri/operating-hours/actions)
+
 Можна заповнювати таблицю годин напрацювання з початку експлуатації або продовжувати на основі
 вже заповнених годин напрацювання.
 
