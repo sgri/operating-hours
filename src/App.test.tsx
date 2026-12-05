@@ -6,12 +6,13 @@ describe('App', () => {
   test('renders a non-negative previous operating hours input after the calculation date', () => {
     const querySelector = jest.fn((_selector: string) => ({ content: 'v1.2.3' }));
     const originalDocument = Object.getOwnPropertyDescriptor(globalThis, 'document');
-    Object.defineProperty(globalThis, 'document', { configurable: true, value: { querySelector } });
+    Object.defineProperty(globalThis, 'document', { configurable: true, value: { title: 'Template title', querySelector } });
 
     try {
       const html = renderToStaticMarkup(<App />);
 
       expect(querySelector).toHaveBeenCalledWith('meta[name="application-version"]');
+      expect(html).toContain('<h1 class="h3 mb-4">Template title <small');
       expect(html).toContain('<small class="text-muted">v1.2.3</small>');
       expect(html).toContain('Дата кінця експлуатації (включно)');
       expect(html.indexOf('id="today"')).toBeLessThan(html.indexOf('id="previousOperatingHours"'));
