@@ -37,7 +37,7 @@ describe('MonthOfOperation model', () => {
         ['2023-12-31', true, false, false],
         ['2025-01-01', false, false, true],
     ])('compares February 2024 with %s', (value, before, included, after) => {
-        const month = new MonthOfOperation(2024, 2, []);
+        const month = new MonthOfOperation(2024, 2, [], 8);
         const date = Temporal.PlainDate.from(value);
         expect(month.isBefore(date)).toBe(before);
         expect(month.includes(date)).toBe(included);
@@ -184,16 +184,16 @@ describe('MonthOfOperation model', () => {
 
     test('preserves the supplied dates and accepts an empty month', () => {
         const dates = [dayInfo('2024-02-01'), dayInfo('2024-02-29')];
-        const month = new MonthOfOperation(2024, 2, dates);
+        const month = new MonthOfOperation(2024, 2, dates, 8);
 
         expect(month.days).toEqual(dates);
         expect(month.days).not.toBe(dates);
         expect(month.totalSinceCommissioning).toBe(0);
-        expect(new MonthOfOperation(2024, 2, []).days).toEqual([]);
+        expect(new MonthOfOperation(2024, 2, [], 8).days).toEqual([]);
     });
 
     test('returns an immutable copy with the supplied total', () => {
-        const month = new MonthOfOperation(2024, 2, [dayInfo('2024-02-01')]);
+        const month = new MonthOfOperation(2024, 2, [dayInfo('2024-02-01')], 8);
         const copy = month.withTotalSinceCommissioning(42);
         const updated = copy.withTotalSinceCommissioning(84);
 
@@ -210,7 +210,7 @@ describe('MonthOfOperation model', () => {
 
     test('protects its properties and copied days from mutation', () => {
         const dates = [dayInfo('2024-02-01')];
-        const month = new MonthOfOperation(2024, 2, dates);
+        const month = new MonthOfOperation(2024, 2, dates, 8);
         dates[0] = dayInfo('2024-02-02');
 
         expect(month.days[0].date.toString()).toBe('2024-02-01');
@@ -220,15 +220,15 @@ describe('MonthOfOperation model', () => {
     });
 
     test.each([1.5, NaN, Infinity, -Infinity])('rejects invalid year %s', year => {
-        expect(() => new MonthOfOperation(year, 1, [])).toThrow('Year must be an integer');
+        expect(() => new MonthOfOperation(year, 1, [], 8)).toThrow('Year must be an integer');
     });
 
     test.each([0, 13, 1.5, NaN, Infinity, -Infinity])('rejects invalid month %s', month => {
-        expect(() => new MonthOfOperation(2024, month, [])).toThrow('Month must be an integer from 1 to 12');
+        expect(() => new MonthOfOperation(2024, month, [], 8)).toThrow('Month must be an integer from 1 to 12');
     });
 
     test.each(['2024-01-31', '2024-03-01', '2023-02-01'])('rejects out-of-month date %s', date => {
-        expect(() => new MonthOfOperation(2024, 2, [dayInfo(date)]))
+        expect(() => new MonthOfOperation(2024, 2, [dayInfo(date)], 8))
             .toThrow('Each day must be within the specified year and month');
     });
 });

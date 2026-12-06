@@ -15,7 +15,10 @@ describe('App', () => {
       expect(html).toContain('<h1 class="h3 mb-4">Template title <small');
       expect(html).toContain('<small class="text-muted">v1.2.3</small>');
       expect(html).toContain('Дата кінця розрахунку (включно)');
-      expect(html.indexOf('id="today"')).toBeLessThan(html.indexOf('id="previousOperatingHours"'));
+      expect(html.indexOf('id="today"')).toBeLessThan(html.indexOf('id="hoursPerDay"'));
+      expect(html.indexOf('id="hoursPerDay"')).toBeLessThan(html.indexOf('id="previousOperatingHours"'));
+      expect(html).toContain('Годин на день');
+      expect(html).toContain('type="number" id="hoursPerDay" min="0" max="24" step="any" required="" value="8"');
       expect(html.indexOf('id="previousOperatingHours"')).toBeLessThan(html.indexOf('id="previousYearOperatingHours"'));
       expect(html).toContain('Напрацьовано з моменту введення виробу в експлуатацію до дати початку розрахунку, годин');
       expect(html).toContain('type="number" id="previousOperatingHours" min="0" step="any" required="" value="0"');

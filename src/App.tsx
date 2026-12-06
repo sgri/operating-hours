@@ -10,6 +10,7 @@ const LOADING_DELAY_MS = 3;
 export function App() {
   const [startDateStr, setStartDateStr] = useState('');
   const [endDateStr, setEndDateStr] = useState(() => Temporal.Now.plainDateISO().with({ day: 1 }).subtract({ days: 1 }).toString());
+  const [hoursPerDay, setHoursPerDay] = useState('8');
   const [previousOperatingHours, setPreviousOperatingHours] = useState('0');
   const [previousYearOperatingHours, setPreviousYearOperatingHours] = useState('0');
   const [years, setYears] = useState<YearOfOperation[]>([]);
@@ -34,6 +35,10 @@ export function App() {
       timer.current = null;
       try {
         if (!startDateStr || !endDateStr) throw new Error('Вкажіть обидві дати.');
+        const dailyHours = Number(hoursPerDay);
+        if (!hoursPerDay || !Number.isFinite(dailyHours) || dailyHours <= 0 || dailyHours > 24) {
+          throw new Error('Годин на день повинно бути більше 0 і не більше 24.');
+        }
         const hours = Number(previousOperatingHours);
         if (!previousOperatingHours || !Number.isFinite(hours) || hours < 0) {
           throw new Error('Напрацьовано повинно бути невід’ємним числом.');
@@ -48,7 +53,7 @@ export function App() {
           throw new Error('Дата початку розрахунку не може бути пізнішою за дату кінця розрахунку.');
         }
         // Required entry point: use the existing YearOfOperation.calculate().
-        setYears(YearOfOperation.calculate(new OperatingHoursCalculationParams(commissioning, endDate, hours, yearHours)));
+        setYears(YearOfOperation.calculate(new OperatingHoursCalculationParams(commissioning, endDate, hours, yearHours, dailyHours)));
         setEndDate(endDate);
         setCalculationStartDate(commissioning);
       } catch (cause) {
@@ -76,6 +81,11 @@ export function App() {
           <label className="form-label" htmlFor="today">Дата кінця розрахунку (включно)</label>
           <input className="form-control" type="date" id="today"
                  value={endDateStr} onChange={e => setEndDateStr(e.target.value)} required />
+        </div>
+        <div className="col-12 col-md-3">
+          <label className="form-label" htmlFor="hoursPerDay">Годин на день</label>
+          <input className="form-control" type="number" id="hoursPerDay" min="0" max="24" step="any"
+                 value={hoursPerDay} onChange={e => setHoursPerDay(e.target.value)} required />
         </div>
         <div className="w-100" />
         <div className="col-12 col-md-3">

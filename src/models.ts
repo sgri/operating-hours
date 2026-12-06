@@ -66,12 +66,15 @@ export class WarWorkingDayStrategy implements WorkingDayStrategy {
 
 export class OperatingHoursCalculationParams {
     constructor(readonly startDate: PlainDate, readonly endDate: PlainDate, readonly previousOperatingHours: number = 0,
-                readonly previousYearOperatingHours: number = 0) {
+                readonly previousYearOperatingHours: number = 0, readonly hoursPerDay: number = 8) {
         if (!Number.isFinite(previousOperatingHours) || previousOperatingHours < 0) {
             throw new RangeError('Previous operating hours must be a non-negative finite number');
         }
         if (!Number.isInteger(previousYearOperatingHours) || previousYearOperatingHours < 0 || previousYearOperatingHours > previousOperatingHours) {
             throw new RangeError('Previous year operating hours must be a non-negative integer no greater than previous operating hours');
+        }
+        if (!Number.isFinite(hoursPerDay) || hoursPerDay <= 0 || hoursPerDay > 24) {
+            throw new RangeError('Hours per day must be greater than zero and at most 24');
         }
     }
 }
@@ -82,7 +85,7 @@ export class MonthOfOperation {
     readonly days: readonly DayInfo[];
     readonly totalSinceCommissioning: number = 0;
 
-    constructor(year: number, month: number, days: readonly DayInfo[]) {
+    constructor(year: number, month: number, days: readonly DayInfo[], readonly hoursPerDay: number) {
         if (!Number.isInteger(year)) {
             throw new RangeError('Year must be an integer');
         }
@@ -120,10 +123,10 @@ export class MonthOfOperation {
     }
 
     get workingHours(): number {
-        return this.workingDays * 8;
+        return this.workingDays * this.hoursPerDay;
     }
 
-    static calculate({startDate, endDate, previousOperatingHours}: OperatingHoursCalculationParams): MonthOfOperation[] {
+    static calculate({startDate, endDate, previousOperatingHours, hoursPerDay}: OperatingHoursCalculationParams): MonthOfOperation[] {
         if (PlainDate.compare(startDate, endDate) > 0) {
             throw new RangeError('Commissioning date must be on or before today');
         }
@@ -146,7 +149,7 @@ export class MonthOfOperation {
                     PlainDate.compare(day, startDate) < 0 || PlainDate.compare(day, endDate) > 0,
                 ));
             }
-            const m = new MonthOfOperation(startOfMonth.year, startOfMonth.month, days);
+            const m = new MonthOfOperation(startOfMonth.year, startOfMonth.month, days, hoursPerDay);
             totalSinceCommissioning += m.workingHours;
             months.push(m.withTotalSinceCommissioning(totalSinceCommissioning));
         }
@@ -191,12 +194,12 @@ export class YearOfOperation {
                 if (month.year === date.year && month.month === date.month) {
                     const days = month.days.map(day => {
                         if (!day.date.equals(date)) return day;
-                        adjustment = day.isWorkingDay() ? -8 : 8;
+                        adjustment = day.isWorkingDay() ? -month.hoursPerDay : month.hoursPerDay;
                         return new DayInfo(day.date, day.holidayInfo, day.becauseWeekend, day.outOfRange, !day.invert);
                     });
                     if (adjustment !== 0) {
                         changed = true;
-                        return new MonthOfOperation(month.year, month.month, days)
+                        return new MonthOfOperation(month.year, month.month, days, month.hoursPerDay)
                             .withTotalSinceCommissioning(month.totalSinceCommissioning + adjustment);
                     }
                 }

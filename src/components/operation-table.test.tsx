@@ -65,7 +65,7 @@ describe('operation table', () => {
       new DayInfo(date('2022-01-03'), { ...newYear, date: date('2022-01-03'), isTransferred: true }, false, false),
       new DayInfo(date('2022-01-04'), null, false, false),
       new DayInfo(date('2022-01-05'), null, false, true),
-    ]);
+    ], 8);
     const html = renderToStaticMarkup(<MonthRow model={month} endDate={date('2022-02-01')} />);
 
     expect(html).toContain('aria-label="2022-01-01 неробочий день" aria-pressed="false" title="Субота, Новий рік"');
@@ -76,7 +76,7 @@ describe('operation table', () => {
   });
 
   test('renders an empty calendar when a month has no days', () => {
-    const month = new MonthOfOperation(2024, 2, []);
+    const month = new MonthOfOperation(2024, 2, [], 8);
     const html = renderToStaticMarkup(<MonthRow model={month} endDate={date('2024-02-29')} />);
     expect(html).toContain('<details class="month-calendar">');
     expect(html).toContain('Календар: Лютий 2024, годин: 0');
@@ -85,7 +85,7 @@ describe('operation table', () => {
 
   test('shows a calendar for a zero-hour month and preserves its cumulative total', () => {
     const day = new DayInfo(date('2024-01-01'), null, false, false, true);
-    const month = new MonthOfOperation(2024, 1, [day]).withTotalSinceCommissioning(100);
+    const month = new MonthOfOperation(2024, 1, [day], 8).withTotalSinceCommissioning(100);
     const html = renderToStaticMarkup(<MonthRow model={month} endDate={date('2024-02-01')} />);
     expect(html).toContain('<details class="month-calendar">');
     expect(html).toContain('Календар: Січень 2024, годин: 0');

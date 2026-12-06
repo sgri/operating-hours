@@ -7,11 +7,30 @@ describe('YearOfOperation constructor', () => {
         expect(() => new YearOfOperation(2024, [], 0)).toThrow(RangeError);
     });
     test.each([1, 11, 13])('rejects a list of %s months', count => {
-        expect(() => new YearOfOperation(2024, Array(count).fill(new MonthOfOperation(2024, 1, [])), 0)).toThrow(RangeError);
+        expect(() => new YearOfOperation(2024, Array(count).fill(new MonthOfOperation(2024, 1, [], 8)), 0)).toThrow(RangeError);
     });
 });
 
 describe('YearOfOperation.calculate', () => {
+    test.each([0, -1, 24.01, NaN, Infinity, -Infinity])('rejects invalid hours per day: %s', hours => {
+        const date = Temporal.PlainDate.from('2024-01-01');
+        expect(() => new OperatingHoursCalculationParams(date, date, 0, 0, hours)).toThrow(RangeError);
+    });
+
+    test.each([0.5, 24])('uses %s hours per day in totals and day overrides', hours => {
+        const date = Temporal.PlainDate.from('2023-12-29');
+        const years = YearOfOperation.calculate(new OperatingHoursCalculationParams(
+            date, Temporal.PlainDate.from('2024-01-01'), 100, 40, hours,
+        ));
+        expect(years[0].months[11].workingHours).toBe(2 * hours);
+        expect(years[0].totalHours).toBe(40 + 2 * hours);
+        expect(years[1].totalSinceCommissioning).toBe(100 + 3 * hours);
+        const updated = YearOfOperation.toggleDay(years, date);
+        expect(updated[0].months[11].workingHours).toBe(hours);
+        expect(updated[1].totalSinceCommissioning).toBe(100 + 2 * hours);
+        expect(YearOfOperation.toggleDay(updated, date)[1].totalSinceCommissioning).toBe(100 + 3 * hours);
+    });
+
     test('includes previous year hours only in the start year without double counting cumulative hours', () => {
         const start = Temporal.PlainDate.from('2023-12-29');
         const today = Temporal.PlainDate.from('2024-02-15');
