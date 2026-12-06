@@ -119,4 +119,22 @@ describe('operation table', () => {
     expect(html).toContain('aria-label="2024-02-15 робочий день" aria-pressed="true"');
     expect(html).toContain('aria-label="2024-02-16 неробочий день" aria-pressed="false" disabled=""');
   });
+
+  test('marks dates outside the inclusive calculation period unavailable', () => {
+    const start = date('2024-02-10');
+    const end = date('2024-02-20');
+    const model = MonthOfOperation.calculate(new OperatingHoursCalculationParams(start, end))[1];
+    const html = renderToStaticMarkup(<MonthRow model={model} startDate={start} endDate={end} open />);
+    const button = (day: string) => html.match(new RegExp(`<button[^>]*aria-label="2024-02-${day} [^>]*>`))?.[0] ?? '';
+
+    for (const day of ['09', '21']) {
+      expect(button(day)).toContain('bg-secondary-subtle');
+      expect(button(day)).toContain('text-body-secondary');
+      expect(button(day)).toContain('disabled=""');
+    }
+    for (const day of ['10', '15', '20']) {
+      expect(button(day)).not.toContain('disabled');
+      expect(button(day)).not.toContain('bg-secondary-subtle');
+    }
+  });
 });

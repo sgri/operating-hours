@@ -1,5 +1,5 @@
 import type {DayInfo, MonthOfOperation} from '../models';
-import type {Temporal} from '@js-temporal/polyfill';
+import {Temporal} from '@js-temporal/polyfill';
 
 export const MONTH_NAMES = [
     'Січень', 'Лютий', 'Березень', 'Квітень', 'Травень', 'Червень',
@@ -60,17 +60,19 @@ export function MonthRow({model, startDate, endDate, onToggleDay, open, onToggle
                             {Array.from({length: (model.days[0]?.date.with({day: 1}).dayOfWeek ?? 1) - 1}, (_, index) =>
                                 <span key={`empty-${index}`} aria-hidden="true"/>
                             )}
-                            {model.days.map(day => (
-                                <button type="button" key={day.date.toString()}
-                                      className={day.isWorkingDay() ? 'month-calendar-working' : undefined}
+                            {model.days.map(day => {
+                                const unavailable = (startDate && Temporal.PlainDate.compare(day.date, startDate) < 0)
+                                    || Temporal.PlainDate.compare(day.date, endDate) > 0;
+                                return <button type="button" key={day.date.toString()}
+                                      className={unavailable ? 'bg-secondary-subtle text-body-secondary' : day.isWorkingDay() ? 'month-calendar-working' : undefined}
                                       aria-label={`${day.date.toString()} ${day.isWorkingDay() ? 'робочий день' : 'неробочий день'}`}
                                       aria-pressed={day.isWorkingDay()}
-                                      disabled={day.date.toString() > endDate.toString()}
+                                      disabled={unavailable}
                                       onClick={() => onToggleDay?.(day.date)}
                                       title={dayTooltip(day)}>
                   {day.date.day}
-                </button>
-                            ))}
+                </button>;
+                            })}
                         </div>
                     </details>
                 )}
