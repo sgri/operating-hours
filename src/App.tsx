@@ -45,7 +45,7 @@ export function App() {
         const commissioning = Temporal.PlainDate.from(startDateStr);
         const endDate = Temporal.PlainDate.from(endDateStr);
         if (Temporal.PlainDate.compare(commissioning, endDate) > 0) {
-          throw new Error('Дата початку експлуатації не може бути пізнішою за дату кінця експлуатації.');
+          throw new Error('Дата початку розрахунку не може бути пізнішою за дату кінця розрахунку.');
         }
         // Required entry point: use the existing YearOfOperation.calculate().
         setYears(YearOfOperation.calculate(new OperatingHoursCalculationParams(commissioning, endDate, hours, yearHours)));
@@ -68,23 +68,23 @@ export function App() {
       <h1 className="h3 mb-4">{document.title} <small className="text-muted">{document.querySelector<HTMLMetaElement>('meta[name="application-version"]')?.content}</small></h1>
       <form onSubmit={calculate} className="row g-3 align-items-end mb-4">
         <div className="col-12 col-md-3">
-          <label className="form-label" htmlFor="operationStartDate" title="Якщо припадає на вихідний або свято, то розрахунок починається з наступного робочого дня">Дата початку експлуатації (включно)</label>
+          <label className="form-label" htmlFor="operationStartDate" title="Якщо припадає на вихідний або свято, то розрахунок починається з наступного робочого дня">Дата початку розрахунку (включно)</label>
           <input className="form-control" type="date" id="operationStartDate"
                  min="2014-01-01" value={startDateStr} onChange={e => setStartDateStr(e.target.value)} required />
         </div>
         <div className="col-12 col-md-3">
-          <label className="form-label" htmlFor="today">Дата кінця експлуатації (включно)</label>
+          <label className="form-label" htmlFor="today">Дата кінця розрахунку (включно)</label>
           <input className="form-control" type="date" id="today"
                  value={endDateStr} onChange={e => setEndDateStr(e.target.value)} required />
         </div>
         <div className="w-100" />
         <div className="col-12 col-md-3">
-          <label className="form-label" htmlFor="previousOperatingHours" title="Використовується для врахування раніше заповнених годин в формулярі при розрахунку">Напрацьовано з моменту введення виробу в екплуатацію до дати початку експлуатації, годин</label>
+          <label className="form-label" htmlFor="previousOperatingHours" title="Використовується для врахування раніше заповнених годин в формулярі при розрахунку">Напрацьовано з моменту введення виробу в експлуатацію до дати початку розрахунку, годин</label>
           <input className="form-control" type="number" id="previousOperatingHours" min="0" step="any"
                  value={previousOperatingHours} onChange={e => setPreviousOperatingHours(e.target.value)} required />
         </div>
         <div className="col-12 col-md-3">
-          <label className="form-label" htmlFor="previousYearOperatingHours" title="Використовується для врахування раніше заповнених годин в формулярі при розрахунку">З них напрацьовано за {startDateStr ? startDateStr.slice(0, 4) : ''} рік до дати початку експлуатації, годин</label>
+          <label className="form-label" htmlFor="previousYearOperatingHours" title="Використовується для врахування раніше заповнених годин в формулярі при розрахунку">З них напрацьовано за {startDateStr ? startDateStr.slice(0, 4) : ''} рік до дати початку розрахунку, годин</label>
           <input className="form-control" type="number" id="previousYearOperatingHours" min="0" max={previousOperatingHours} step="1"
                  value={previousYearOperatingHours} onChange={e => setPreviousYearOperatingHours(e.target.value)} required />
         </div>

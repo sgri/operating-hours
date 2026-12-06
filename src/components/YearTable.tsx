@@ -29,7 +29,7 @@ export function YearTable({ model, children, endDate }: YearTableProps) {
             <tr>
               <th scope="col">Місяць</th>
               <th scope="col">Кількість годин</th>
-              <th scope="col">Всього з початку експлуатації</th>
+              <th scope="col">Всього з початку розрахунку</th>
             </tr>
           </thead>
           <tbody>
